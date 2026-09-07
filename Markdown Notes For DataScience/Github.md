@@ -131,6 +131,43 @@ Git performs a **"merge commit"** to tie the histories together, combining the w
   - `git stash pop` (implied) → Restores the most recently stashed changes to your working directory
 
 ---
+# Git Stash Workflow
+
+In the video, Harry explains stashing as a way to temporarily save your current work (changes) so you can clean your working directory and switch tasks or fix an urgent issue without committing incomplete code (1:18:53).
+
+## Example Workflow
+
+1. **Stashing Changes**
+   When you have unfinished work and need to switch branches or perform a quick fix, run:
+   ```
+   git stash
+   ```
+   This saves your current state into a temporary storage area, leaving your working directory clean (1:22:01).
+
+2. **Verifying**
+   You can check what is in your stash by running:
+   ```
+   git stash list
+   ```
+   (1:22:11)
+
+3. **Working on Urgent Tasks**
+   Once the working tree is clean, you can proceed to make other commits or changes. Harry demonstrates this by performing an urgent task—renaming a file—and committing it (1:22:20–1:22:44).
+
+4. **Restoring Changes**
+   After the urgent task is finished, you can bring your saved work back using:
+   ```
+   git stash pop
+   ```
+   This command applies the stored changes back to your working tree and removes them from the stash list (1:23:03–1:23:15).
+
+## Note
+
+Harry also mentions:
+```
+git stash apply
+```
+Use this if you want to apply the changes but keep them in the stash list for potential future use (1:23:32).
 
 ## III. Git Tags (1:26:04)
 
