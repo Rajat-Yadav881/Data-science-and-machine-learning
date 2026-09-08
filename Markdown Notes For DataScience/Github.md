@@ -255,5 +255,7 @@ Use this if you want to apply the changes but keep them in the stash list for po
 3. Use **VS Code conflict markers** (e.g., *Accept Incoming Change* vs *Keep Current Change*) to manually resolve differences
 4. **Stage** the resolved files, **commit** the merge, and **push** the changes back to the remote server
 
+## for the collabration in project setting>colabration>add friend
+
 ## Video
 [![Watch the video](https://img.youtube.com/vi/AB3J8ufDYHQ/0.jpg)](https://www.youtube.com/watch?v=AB3J8ufDYHQ)
