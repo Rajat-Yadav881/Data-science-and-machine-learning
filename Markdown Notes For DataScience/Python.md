@@ -437,3 +437,520 @@ print(tuple + tinytuple)  # concatenation
 
 **Key takeaway:** Tuple = read-only list.
 
+# Python Type Casting — Revision Notes
+
+## What is Type Casting?
+Converting an object of one data type into another. Python supports two kinds:
+- **Implicit casting** — done automatically by Python
+- **Explicit casting** — done manually using built-in functions
+
+---
+
+## 1. Implicit Casting
+- Python is **strongly typed** → no automatic conversion between unrelated types (e.g., string → number never happens automatically).
+- Automatic conversion only happens **int → float** during arithmetic (to avoid data loss).
+- `bool` → upgraded to `int` → then `float` if needed.
+
+```python
+a = 10      # int
+b = 10.5    # float
+c = a + b   # a is upgraded to 10.0 internally
+print(c)    # 20.5
+
+# Boolean example (True = 1, False = 0)
+a = True
+b = 10.5
+c = a + b
+print(c)    # 11.5
+```
+
+**Key point:** int→float is safe (no data loss), so it's automatic. float→int is NOT automatic (would lose the fractional part).
+
+---
+
+## 2. Explicit Casting
+Done manually using `int()`, `float()`, `str()`, `list()`, `tuple()`, etc.
+
+### `int()` Function
+Converts float, string, or bool → int.
+
+```python
+int(10.5)          # 10  (truncates decimal)
+int(2*3.14)         # 6
+int(True)           # 1
+int("100")          # 100
+int("10.5")          # ValueError! (string must be a valid int literal)
+```
+
+**Base conversion (binary/octal/hex string → int):**
+```python
+int("110011", 2)    # 51   (binary)
+int("20", 8)         # 16   (octal)
+int("2A9", 16)        # 681  (hexadecimal)
+```
+
+### `float()` Function
+Converts int or string → float.
+
+```python
+float(100)           # 100.0
+float("9.99")          # 9.99
+float("1,234.50")        # ValueError! (comma not allowed)
+float("1.00E4")        # 10000.0  (scientific notation works)
+```
+
+### `str()` Function
+Converts any object → string (wraps value in quotes).
+
+```python
+str(10)              # '10'
+str(11.10)             # '11.1'
+str(10E4)             # '100000.0'
+str([1,2,3])           # '[1, 2, 3]'
+str((1,2,3))            # '(1, 2, 3)'
+str({1:100, 2:200})       # '{1: 100, 2: 200}'
+```
+
+---
+
+## 3. Sequence Type Conversion
+`list()`, `tuple()`, `str()` can convert between List, Tuple, and String.
+
+```python
+a = [1,2,3,4,5]   # List
+b = (1,2,3,4,5)   # Tuple
+c = "Hello"       # String
+
+list(c)   # ['H','e','l','l','o']  → splits string into chars
+list(b)   # [1,2,3,4,5]            → tuple → list
+tuple(c)  # ('H','e','l','l','o')  → splits string into chars
+tuple(a)  # (1,2,3,4,5)            → list → tuple
+str(a)    # '[1, 2, 3, 4, 5]'      → wraps in quotes
+```
+
+---
+
+## Quick Revision Table
+
+| Function | Converts From              | Notes                                  |
+|----------|-----------------------------|------------------------------------------|
+| `int()`  | float, str, bool             | float truncates; str must be valid int    |
+| `float()`| int, str                     | str must be valid float / scientific format |
+| `str()`  | any object                    | wraps result in quotes                    |
+| `list()` | str, tuple                    | splits string into chars                  |
+| `tuple()`| str, list                     | splits string into chars                  |
+
+## Common Errors to Remember
+- `int("10.5")` → **ValueError** (not a valid int literal)
+- `float("1,234.50")` → **ValueError** (comma not allowed)
+- float → int is **never implicit** (data loss risk)
+
+# Python Unicode System — Revision Notes
+
+## What is Unicode?
+- Unicode is a standard that lets software display text in many languages (English, French, Japanese, Hebrew, Hindi, etc.).
+- A **character** is the smallest unit of text (e.g., 'A', 'B', '¾').
+- A **Unicode string** = sequence of **code points** (numbers from `0` to `0x10FFFF`, i.e., 0–1,114,111 decimal).
+- Code points are stored in memory as **code units**, which are then mapped to **8-bit bytes**.
+
+---
+
+## Character Encoding
+- **Encoding** = rules for converting a Unicode string into a sequence of bytes.
+- Three main encoding types:
+  - **UTF-8**
+  - **UTF-16**
+  - **UTF-32**
+  (UTF = Unicode Transformation Format)
+
+---
+
+## Python's Unicode Support
+- Python 3.x has **built-in Unicode support**.
+- The `str` type stores Unicode characters — any string (single/double/triple-quoted) is Unicode by default.
+- Default source code encoding = **UTF-8**.
+- A string can hold either the literal character or its Unicode escape value (`\uXXXX`).
+
+```python
+var = "3/4"
+print(var)          # 3/4
+
+var = "\u00BE"        # ¾ symbol via unicode value
+print(var)           # ¾
+```
+
+```python
+# Building "10" using unicode values of '1' and '0'
+var = "\u0031\u0030"
+print(var)           # 10
+```
+
+---
+
+## Strings vs Bytes
+| Concept | Meaning |
+|---------|---------|
+| **String (`str`)** | Human-readable text |
+| **Bytes (`bytes`)** | Binary data representation of characters |
+| **Encoding** | `str` → `bytes` (method of **string**: `.encode()`) |
+| **Decoding** | `bytes` → `str` (method of **bytes object**: `.decode()`) |
+
+⚠️ Don't confuse the two — `encode()` belongs to `str`, `decode()` belongs to `bytes`.
+
+### Example: ASCII string → bytes → back to string
+```python
+string = "Hello"
+tobytes = string.encode('utf-8')
+print(tobytes)        # b'Hello'
+
+string = tobytes.decode('utf-8')
+print(string)         # Hello
+```
+
+### Example: Non-ASCII character (₹ Rupee symbol)
+```python
+string = "\u20B9"          # ₹
+print(string)             # ₹
+
+tobytes = string.encode('utf-8')
+print(tobytes)            # b'\xe2\x82\xb9'
+
+string = tobytes.decode('utf-8')
+print(string)             # ₹
+```
+
+---
+
+## Quick Revision Points
+- Unicode code point range: `0` to `0x10FFFF`
+- Python 3 `str` = Unicode by default
+- Default source encoding = **UTF-8**
+- `\uXXXX` → escape sequence for a Unicode code point
+- `str.encode()` → converts string to bytes
+- `bytes.decode()` → converts bytes back to string
+- Non-ASCII characters (like ₹) take **multiple bytes** in UTF-8 (e.g., ₹ → `b'\xe2\x82\xb9'`, 3 bytes)
+
+Python Literals — Revision Notes
+Definition
+A literal is a fixed value written directly in Python source code.
+```python
+x = 10
+```
+Here, `10` is a literal.
+`x * 2` is not a literal because `20` is obtained through an expression.
+Types of Python Literals
+Integer Literal
+Float Literal
+Complex Literal
+String Literal
+List Literal
+Tuple Literal
+Dictionary Literal
+---
+1. Integer Literal
+Integer literals represent whole numbers.
+Decimal Literal
+Uses digits 0–9.
+```python
+x = 10
+y = -25
+z = 0
+```
+Octal Literal
+Uses digits 0–7 and prefix `0o` or `0O`.
+```python
+x = 0O34
+```
+`0O34` = 28 in decimal.
+Hexadecimal Literal
+Uses 0–9, a–f and prefix `0x` or `0X`.
+```python
+x = 0X1C
+```
+`0X1C` = 28 in decimal.
+> **Important:** Octal and hexadecimal literals are internally treated as `int`.
+---
+2. Float Literal
+A floating-point number contains an integral part + fractional part.
+```python
+x = 25.55
+y = 0.05
+z = -12.2345
+```
+Scientific Notation
+Used for very large or very small numbers.
+```text
+number E/e exponent
+```
+Examples:
+```python
+1.23E5   # 123000.0
+1.23E-2  # 0.0123
+```
+> **Remember:** Float literals have type `float`.
+---
+3. Complex Literal
+A complex number contains a real part and an imaginary part.
+The imaginary part is represented using `j` or `J`.
+Format
+```text
+x + yj
+```
+Examples:
+```python
+x = 2 + 3j
+y = 2.5 + 4.6j
+```
+Type: `complex`
+> **Remember:** Python uses **`j`**, not `i`, for the imaginary component.
+---
+4. String Literal
+A string is an immutable sequence of Unicode characters.
+Strings can be written using:
+Single Quotes
+```python
+'hello'
+```
+Double Quotes
+```python
+"hello"
+```
+Triple Quotes
+```python
+"""hello"""
+```
+All have type `str`.
+Quotes Inside Strings
+Use the opposite type of quotation mark:
+```python
+'Welcome to "Python Tutorial"'
+```
+or
+```python
+"Welcome to 'Python Tutorial'"
+```
+---
+5. List Literal
+A list is an ordered collection of objects.
+Written using square brackets `[ ]`
+Items are separated by commas
+Can contain different data types
+Index starts from 0
+Example:
+```python
+L1 = [1, "Ravi", 75.50, True]
+```
+Type: `list`
+---
+6. Tuple Literal
+A tuple is an ordered collection of objects.
+Written using parentheses `( )`
+Items are separated by commas
+Index starts from 0
+Can contain different data types
+Example:
+```python
+T1 = (1, "Ravi", 75.50, True)
+```
+Tuple Without Parentheses
+Parentheses are optional in a comma-separated sequence:
+```python
+T1 = 1, "Ravi", 75.50, True
+```
+This is still a tuple.
+> **Key point:** The comma is what makes it a tuple.
+---
+7. Dictionary Literal
+A dictionary is a collection of key-value pairs.
+Syntax
+```python
+{key: value}
+```
+Example:
+```python
+capitals = {
+    "USA": "New York",
+    "France": "Paris",
+    "India": "New Delhi"
+}
+```
+Important Rules
+Uses curly brackets `{ }`
+Key and value are separated by `:`
+Multiple pairs are separated by commas
+Keys must be immutable
+Number, string, and tuple can be keys
+A key cannot appear more than once
+If a key appears multiple times, the last value is retained
+Values can be of any data type
+---
+⚡ 30-Second Revision
+Literal	Syntax / Example	Type
+Integer	`10`, `0O34`, `0X1C`	`int`
+Float	`25.55`, `1.23E5`	`float`
+Complex	`2+3j`	`complex`
+String	`"Hello"`	`str`
+List	`[1, 2, 3]`	`list`
+Tuple	`(1, 2, 3)`	`tuple`
+Dictionary	`{"a": 1}`	`dict`
+⭐ Most Important Exam Points
+`0O` → Octal
+`0X` → Hexadecimal
+`j` → Complex
+`[ ]` → List
+`( )` → Tuple
+`{key:value}` → Dictionary
+`E/e` → Scientific notation
+String → Immutable Unicode sequence
+
+
+# Python Operators — Revision Notes
+
+## 1. What are Operators?
+Operators are special symbols used to perform operations on **operands** (variables, values, or expressions).
+
+- **Unary operators** — need only **one** operand.
+- **Binary operators** — need **two** operands.
+- **Operand** — the variable/value/expression the operator acts on.
+
+## 2. Categories of Python Operators
+1. Arithmetic Operators
+2. Comparison (Relational) Operators
+3. Assignment Operators
+4. Logical Operators
+5. Bitwise Operators
+6. Membership Operators
+7. Identity Operators
+
+---
+
+## 3. Arithmetic Operators
+Used for basic math. (Assume `a = 10, b = 20`)
+
+| Operator | Name | Example |
+|---|---|---|
+| `+` | Addition | `a + b = 30` |
+| `-` | Subtraction | `a - b = -10` |
+| `*` | Multiplication | `a * b = 200` |
+| `/` | Division | `b / a = 2` |
+| `%` | Modulus | `b % a = 0` |
+| `**` | Exponent | `a**b = 10**20` |
+| `//` | Floor Division | `9 // 2 = 4` |
+
+**Key point:** `/` always gives a float; `//` gives the floor (integer-like) result.
+
+---
+
+## 4. Comparison (Relational) Operators
+Compare two values and return `True`/`False`. (Assume `a = 10, b = 20`)
+
+| Operator | Name | Example |
+|---|---|---|
+| `==` | Equal | `(a == b)` → False |
+| `!=` | Not equal | `(a != b)` → True |
+| `>` | Greater than | `(a > b)` → False |
+| `<` | Less than | `(a < b)` → True |
+| `>=` | Greater or equal | `(a >= b)` → False |
+| `<=` | Less or equal | `(a <= b)` → True |
+
+---
+
+## 5. Assignment Operators
+Used to assign (and update) values in variables.
+
+| Operator | Example | Same As |
+|---|---|---|
+| `=` | `a = 10` | `a = 10` |
+| `+=` | `a += 30` | `a = a + 30` |
+| `-=` | `a -= 15` | `a = a - 15` |
+| `*=` | `a *= 10` | `a = a * 10` |
+| `/=` | `a /= 5` | `a = a / 5` |
+| `%=` | `a %= 5` | `a = a % 5` |
+| `**=` | `a **= 4` | `a = a ** 4` |
+| `//=` | `a //= 5` | `a = a // 5` |
+| `&=` | `a &= 5` | `a = a & 5` |
+| `\|=` | `a \|= 5` | `a = a \| 5` |
+| `^=` | `a ^= 5` | `a = a ^ 5` |
+| `>>=` | `a >>= 5` | `a = a >> 5` |
+| `<<=` | `a <<= 5` | `a = a << 5` |
+
+---
+
+## 6. Bitwise Operators
+Work directly on **bits** (binary representation of numbers).
+
+| Operator | Name | Example |
+|---|---|---|
+| `&` | AND | `a & b` |
+| `\|` | OR | `a \| b` |
+| `^` | XOR | `a ^ b` |
+| `~` | NOT (complement) | `~a` |
+| `<<` | Left shift (zero fill) | `a << 3` |
+| `>>` | Right shift (signed) | `a >> 3` |
+
+**Note:** `~a` gives `-(a+1)` because of two's complement representation.
+
+---
+
+## 7. Logical Operators
+Combine multiple conditions. (`a = 10, b = 20`)
+
+| Operator | Name | Example |
+|---|---|---|
+| `and` | AND | `a and b` |
+| `or` | OR | `a or b` |
+| `not` | NOT | `not(a)` |
+
+---
+
+## 8. Membership Operators
+Check if a value exists inside a sequence (string, list, tuple, etc.)
+
+| Operator | Description | Example |
+|---|---|---|
+| `in` | True if value found in sequence | `a in b` |
+| `not in` | True if value NOT found in sequence | `a not in b` |
+
+---
+
+## 9. Identity Operators
+Compare **memory locations** (object identity), not values.
+
+| Operator | Description | Example |
+|---|---|---|
+| `is` | True if both refer to the same object | `a is b` |
+| `is not` | True if both do NOT refer to the same object | `a is not b` |
+
+**Key distinction:** `==` checks value equality; `is` checks object identity (same memory reference).
+
+---
+
+## 10. Operator Precedence (Highest → Lowest)
+
+| Rank | Operator(s) | Description |
+|---|---|---|
+| 1 | `**` | Exponentiation |
+| 2 | `~  +  -` | Complement, unary plus/minus |
+| 3 | `*  /  %  //` | Multiply, divide, modulo, floor division |
+| 4 | `+  -` | Addition, subtraction |
+| 5 | `>>  <<` | Bitwise right/left shift |
+| 6 | `&` | Bitwise AND |
+| 7 | `^  \|` | Bitwise XOR, OR |
+| 8 | `<=  <  >  >=` | Comparison operators |
+| 9 | `<>  ==  !=` | Equality operators |
+| 10 | `=  %=  /=  //=  -=  +=  *=  **=` | Assignment operators |
+| 11 | `is  is not` | Identity operators |
+| 12 | `in  not in` | Membership operators |
+| 13 | `not  or  and` | Logical operators |
+
+> **Mnemonic tip:** Arithmetic → Shift/Bitwise → Comparison → Assignment → Identity → Membership → Logical (highest to lowest, broadly).
+
+---
+
+## Quick Revision Checklist
+- [ ] Difference between `/` and `//`
+- [ ] `==` vs `is`
+- [ ] Bitwise operators require binary understanding — practice `bin()` conversions
+- [ ] Assignment operators are shorthand for "operate-and-store"
+- [ ] Precedence order — exponent highest, logical (`not/or/and`) lowest
+
