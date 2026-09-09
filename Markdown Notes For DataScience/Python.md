@@ -1257,3 +1257,238 @@ a != b   # True
 - [ ] Same-type sequences are compared **lexicographically**, index by index
 - [ ] Shorter sequence that's a prefix of the longer one is considered smaller
 - [ ] Dictionaries: `<` / `>` not supported; equality is checked via `==` / `!=`
+
+# Python Assignment Operators — Revision Notes
+
+## Assignment Operator (`=`)
+- Assigns the value of the right-hand expression to the variable on the left.
+- Not the same as mathematical equality — `a = a + b` is valid because `=` means "assign," not "is equal to."
+- Example: `a = 10; b = 5; a = a + b` → `a` becomes `15`.
+
+## Augmented (Compound) Assignment Operators
+- Combine an arithmetic/comparison operation with assignment in one statement.
+- General form: `a OP= b` is equivalent to `a = a OP b`.
+- Python supports mixed-type operands; if the right operand's type is "wider," the left operand's type changes to match after the operation.
+
+| Operator | Name | Equivalent To |
+|---|---|---|
+| `+=` | Augmented Addition | `a = a + b` |
+| `-=` | Augmented Subtraction | `a = a - b` |
+| `*=` | Augmented Multiplication | `a = a * b` |
+| `/=` | Augmented Division | `a = a / b` |
+| `%=` | Augmented Modulus | `a = a % b` |
+| `**=` | Augmented Exponent | `a = a ** b` |
+| `//=` | Augmented Floor Division | `a = a // b` |
+
+## Behavior by Operator
+
+**`+=` (Addition)**
+- `int += int` → `int`
+- `int += float` → `float`
+- `float += complex` → `complex`
+
+**`-=` (Subtraction)**
+- Same type-widening rules as `+=`.
+- `int -= int` → `int`; `int -= float` → `float`; `float -= complex` → `complex`.
+
+**`*=` (Multiplication)**
+- `int *= int` → `int`; `int *= float` → `float`.
+- `complex *= complex` → follows standard complex-number multiplication rules.
+
+**`/=` (Division)**
+- Division of `int` or `float` operands always returns a `float`.
+- Division of two `complex` numbers returns a `complex` result.
+
+**`%=` (Modulus)**
+- Works for `int` and `float` operands.
+- **Not supported** for `complex` numbers.
+
+**`**=` (Exponent)**
+- Raises `a` to the power `b` and reassigns to `a`.
+- Works across `int`, `float`, and `complex` types.
+
+**`//=` (Floor Division)**
+- Performs floor division and assigns the result.
+- **Cannot be used with complex numbers.**
+
+## Key Points to Remember
+- `int op int` generally stays `int` (except `/=`, which always gives `float`).
+- Mixing `int`/`float` → result is `float`.
+- Mixing with `complex` → result is `complex`, except `%=` and `//=`, which don't support `complex` at all.
+- `/=` always returns `float` (or `complex`, if operands are complex) — never `int`.
+
+# Python Logical Operators — Revision Notes
+
+## Overview
+- Used to form compound Boolean expressions from operands that are themselves Boolean expressions.
+  - e.g. `age > 16 and marks > 80`, `percentage < 50 or attendance < 75`
+- Three logical operators: `and`, `or`, `not` — always lowercase.
+
+## Falsy vs Truthy Values
+Python treats the following as **False**:
+- The keyword `False`
+- `None`
+- Numeric zero (`0`, `0.0`, `0j`, etc.)
+- Empty sequences: strings `""`, tuples `()`, lists `[]`
+- Empty dictionaries `{}` and empty sets `set()`
+
+All other values are treated as **True**.
+
+## Truth Tables
+
+**`and`** — True only if both operands are True
+
+| a | b | a and b |
+|---|---|---|
+| F | F | F |
+| F | T | F |
+| T | F | F |
+| T | T | T |
+
+**`or`** — False only if both operands are False
+
+| a | b | a or b |
+|---|---|---|
+| F | F | F |
+| F | T | T |
+| T | F | T |
+| T | T | T |
+
+**`not`** — unary, reverses the operand
+
+| a | not(a) |
+|---|---|
+| F | T |
+| T | F |
+
+## Evaluation Rules (Short-Circuiting)
+- **`x and y`**: evaluates `x` first. If `x` is falsy, returns `x` without evaluating `y`. Otherwise evaluates and returns `y`.
+- **`x or y`**: evaluates `x` first. If `x` is truthy, returns `x` without evaluating `y`. Otherwise evaluates and returns `y`.
+- Because of this, `and`/`or` don't always return `True`/`False` — they return whichever **operand's value** decided the result.
+
+## Behavior With Non-Boolean Operands
+Logical operators work on any type — numbers, strings, tuples, lists — using their truthy/falsy status, but the operators return the actual **operand value**, not a plain boolean.
+
+| Example | Result | Why |
+|---|---|---|
+| `10 and 20` | `20` | first operand truthy → evaluates & returns second |
+| `10 or 20` | `10` | first operand truthy → short-circuits, returns first |
+| `0 or 10` | `10` | first operand falsy → returns second |
+| `20 or 0` | `20` | first operand truthy → returns first |
+| `"Hello" and ()` | `()` | first truthy → returns second (empty tuple) |
+| `() or "Hello"` | `"Hello"` | first falsy → returns second |
+| `[1,2,3] and [10,20,30]` | `[10,20,30]` | first (non-empty) truthy → returns second |
+| `[1,2,3] or [10,20,30]` | `[1,2,3]` | first (non-empty) truthy → short-circuits, returns first |
+
+## Key Points to Remember
+- `and`/`or` return one of the **operand values**, not necessarily `True`/`False`.
+- Any non-zero number and any non-empty sequence/collection is truthy.
+- Short-circuit evaluation means the second operand may not be evaluated at all — useful for avoiding errors (e.g. `x != 0 and 10/x > 1`).
+
+# Python Bitwise Operators — Revision Notes
+
+## Overview
+- Operate on integers at the **bit level** — each operand is treated as a string of bits, not as a whole number.
+- Six bitwise operators: `&`, `|`, `^`, `~`, `<<`, `>>`.
+- All are binary (two operands) **except `~`**, which is unary.
+- Worked example throughout uses `a = 60` (`0011 1100`) and `b = 13` (`0000 1101`) in 8-bit form.
+
+## Bit-by-Bit Truth Tables
+
+| a | b | a & b (AND) | a \| b (OR) | a ^ b (XOR) |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 | 1 |
+| 1 | 0 | 0 | 1 | 1 |
+| 1 | 1 | 1 | 1 | 0 |
+
+- **AND (`&`)**: 1 only if *both* bits are 1.
+- **OR (`|`)**: 1 if *at least one* bit is 1.
+- **XOR (`^`)**: 1 only if the bits are *different* (exclusive or).
+
+## Worked Examples (a=60, b=13)
+
+| Operator | Expression | Bit operation | Result |
+|---|---|---|---|
+| AND | `a & b` | `00111100 & 00001101` | `12` (`00001100`) |
+| OR | `a \| b` | `00111100 \| 00001101` | `61` (`00111101`) |
+| XOR | `a ^ b` | `00111100 ^ 00001101` | `49` (`00110001`) |
+
+- Binary equivalents can be checked with `bin(x)`, and converted back with `int('<binary_string>', 2)`.
+
+## Bitwise NOT (`~`)
+- Unary operator; flips every bit (1→0, 0→1) — the complement of the number.
+- Python uses **2's complement**:
+  - Positive `x` → complement is simply bits reversed.
+  - Negative result `-x` is represented as `complement(x - 1)`.
+  - e.g. `-1` = `complement(0)` = `11111111`; `-10` = `complement(9)` = `11110110` (8-bit).
+- Example: `~60` → `-61`.
+
+## Left Shift (`<<`)
+- Shifts bits left by the given number of positions (equivalent to multiplying by `2^n`).
+- `a << 2` on `60` (`00111100`) → `11110000` → **240**.
+
+## Right Shift (`>>`)
+- Shifts bits right by the given number of positions (equivalent to integer-dividing by `2^n`).
+- `a >> 2` on `60` (`00111100`) → `00001111` → **15**.
+
+## Key Points to Remember
+- `&`, `|`, `^` compare operands bit-by-bit; results follow their respective truth tables.
+- `~x` is equivalent to `-(x + 1)` (2's complement behavior).
+- `<<` and `>>` shift bits and correspond to multiplication/division by powers of 2.
+- Use `bin()` to inspect an integer's binary form and `int(binary_str, 2)` to convert back.
+
+# Python Membership Operators — Short Notes
+
+## Overview
+- Check whether an item is present (member) inside a container: string, list, tuple, set, or dict.
+- Two operators: `in` and `not in` — both return a Boolean, and are opposites of each other.
+
+## `in` vs `not in`
+- `x in container` → `True` if `x` is found inside `container`.
+- `x not in container` → `True` if `x` is **not** found inside `container`.
+- Case-sensitive for strings (Unicode-based) — `"To"` ≠ `"to"`.
+
+```python
+var = "TutorialsPoint"
+"P" in var        # True
+"tor" in var       # True
+"To" in var        # False (case-sensitive)
+"To" not in var    # True
+```
+
+## With Lists / Tuples
+- Checks if a single value exists as an element.
+- Numeric type doesn't matter for equality: `10.0`, `10`, `0x14`(=20) all match their int equivalents in the list.
+```python
+[10,20,30,40]
+20 in var        # True
+10.0 not in var  # False (10.0 == 10)
+```
+- Checking a **pair of successive values** as `(a, b)` returns `True` only if that exact sub-tuple exists as an element — not just present as consecutive items in the sequence.
+```python
+(10,20) in (10,20,30,40)        # False — no such element
+(10,20) in ((10,20),30,40)      # True — (10,20) is itself an element
+```
+
+## With Sets
+- Works the same way — checks if the value/tuple is an element of the set.
+```python
+20 in {10,20,30,40}          # True
+(10,20) in {30,40,(10,20)}   # True
+```
+
+## With Dictionaries
+- `in` / `not in` check only the **keys**, not the values.
+```python
+var = {1:10, 2:20, 3:30}
+2 in var    # True  (2 is a key)
+20 in var   # False (20 is a value, not a key)
+```
+
+## Key Points to Remember
+- `in` and `not in` always give opposite Boolean results.
+- String membership is case-sensitive.
+- Numeric equality (not type) decides list/tuple/set membership.
+- For nested sequences, the exact sub-element must exist — order-adjacent items alone don't count.
+- Dictionary membership checks **keys only**.
