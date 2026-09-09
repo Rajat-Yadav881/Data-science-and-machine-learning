@@ -1492,3 +1492,278 @@ var = {1:10, 2:20, 3:30}
 - Numeric equality (not type) decides list/tuple/set membership.
 - For nested sequences, the exact sub-element must exist — order-adjacent items alone don't count.
 - Dictionary membership checks **keys only**.
+
+# Python Identity Operators — Revision Notes
+
+## Overview
+- Identity operators check whether two objects share the **same memory location** (i.e., are actually the same object), not just equal in value.
+- `id(x)` returns an object's memory address — used to verify identity.
+- Two operators: `is` and `is not` — opposite results.
+
+## `is` Operator
+- Returns `True` if both operands point to the **same object** in memory (`id(a) == id(b)`).
+
+## `is not` Operator
+- Returns `True` if both operands do **not** point to the same object (`id(a) != id(b)`).
+
+```python
+a = [1, 2, 3, 4, 5]
+b = [1, 2, 3, 4, 5]   # separate object, same content
+c = a                  # c points to the same object as a
+
+a is c        # True  → same memory location
+a is b        # False → different objects, even though values match
+a is not b    # True
+a is not c    # False
+```
+
+## Immutable Types (e.g., Strings) — Reference Sharing
+- For immutable objects like strings, simple assignment (`b = a`) makes both names point to the **same** object.
+```python
+a = "TutorialsPoint"
+b = a
+a is b        # True — id(a) == id(b)
+b is not a    # False
+```
+
+## Lists/Tuples — Independent Objects
+- Two separately created lists/tuples with **identical content** are still **different objects** in memory.
+```python
+a = [1, 2, 3]
+b = [1, 2, 3]
+a is b        # False — different id(), despite same values
+b is not a    # True
+```
+- Reason: a list/tuple stores **references (addresses) to its items**, not the items themselves. `a` and `b` are separate container objects, even though the individual elements inside them (`1`, `2`, `3`) may share the same underlying integer objects (`id(a[0]) == id(b[0])`, etc.).
+
+## Key Points to Remember
+- `is` / `is not` compare **identity** (memory location), not equality of value — use `==` for value comparison.
+- Assigning one variable to another (`b = a`) makes them refer to the same object → `is` gives `True`.
+- Creating two separate objects with equal content (e.g., two lists) → `is` gives `False`, even though the elements inside may individually share identity.
+- Always opposite results: `a is b` ⇔ `not (a is not b)`.
+
+# Python Operator Precedence Table
+
+The following table lists all the operators in Python in decreasing order of precedence (highest at top, lowest at bottom). Operators listed in the same row have the same precedence.
+
+| Sr.No. | Operator(s) | Description |
+|---|---|---|
+| 1 | `()`, `[]`, `{}` | Parentheses and braces |
+| 2 | `[index]`, `[index:index]` | Subscription, slicing |
+| 3 | `await x` | Await expression |
+| 4 | `**` | Exponentiation |
+| 5 | `+x`, `-x`, `~x` | Positive, negative, bitwise NOT |
+| 6 | `*`, `@`, `/`, `//`, `%` | Multiplication, matrix multiplication, division, floor division, remainder |
+| 7 | `+`, `-` | Addition and subtraction |
+| 8 | `<<`, `>>` | Left shift, right shift |
+| 9 | `&` | Bitwise AND |
+| 10 | `^` | Bitwise XOR |
+| 11 | `\|` | Bitwise OR |
+| 12 | `in`, `not in`, `is`, `is not`, `<`, `<=`, `>`, `>=`, `!=`, `==` | Comparisons, including membership and identity tests |
+| 13 | `not x` | Boolean NOT |
+| 14 | `and` | Boolean AND |
+| 15 | `or` | Boolean OR |
+| 16 | `if ... else` | Conditional expression |
+| 17 | `lambda` | Lambda expression |
+| 18 | `:=` | Walrus operator (assignment expression) |
+
+
+# Python Comments – Quick Notes
+
+**Purpose:** Explain code for humans; ignored by the interpreter.
+
+## Types
+
+### 1. Single-line
+Starts with `#`
+- Standalone: `# comment` on its own line
+- Inline: `code  # comment`
+
+### 2. Multi-line
+No dedicated syntax — two common ways:
+- Consecutive `#` lines
+- Triple-quoted strings (`'''...'''` or `"""..."""`) not assigned to a variable
+
+### 3. Docstrings
+Documentation comments
+- Triple-quoted string placed right after `def`, `class`, or at the start of a module
+- Accessed via `func.__doc__` or `help(func)`
+
+## Key Point
+Docstrings are the only comment type Python can access programmatically.
+
+# Revision Notes: User Input & Output in Python
+
+## 1. Why Input is Needed
+- Every interactive application needs a way to accept input.
+- Input can come via console (`sys.stdin`), GUI, or web interface.
+- **Scripted mode** (saving as `.py` and running) is preferred over interactive mode for repeated execution.
+
+## 2. Python Input Functions
+Python has **two** built-in input functions:
+- `input()` — used in Python 3.x
+- `raw_input()` — used in Python 2.7 (renamed to `input()` in Python 3.6)
+
+## 3. Basic `input()` Function
+
+**Syntax:**
+```python
+var = input()
+```
+- Waits for user to type data and press **Enter**.
+- Input is stored as a **string**.
+
+**Example (without prompt):**
+```python
+name = input()
+city = input()
+print("Hello My name is", name)
+print("I am from ", city)
+```
+
+**Example (with prompt text):**
+```python
+name = input("Enter your name : ")
+city = input("Enter your city : ")
+
+print("Hello My name is", name)
+print("I am from ", city)
+```
+Output:
+```
+Enter your name: Praveen Rao
+Enter your city: Bengaluru
+Hello My name is Praveen Rao
+I am from Bengaluru
+```
+
+## 4. `raw_input()` Function (Python 2.7 only)
+
+**Syntax:**
+```python
+var = raw_input([prompt text])
+```
+```python
+name = raw_input("Enter your name - ")
+city = raw_input("Enter city name - ")
+print("Hello My name is", name)
+print("I am from ", city)
+```
+
+## 5. Numeric Input — The Type Casting Problem
+
+By default, `input()` **always returns a string** — even if the user types numbers.
+
+**Buggy example:**
+```python
+width = input("Enter width : ")
+height = input("Enter height : ")
+
+area = width*height   # Error!
+print("Area of rectangle = ", area)
+```
+**Error:**
+```
+TypeError: can't multiply sequence by non-int of type 'str'
+```
+This fails because `width` and `height` are strings, and strings can't be multiplied together.
+
+## 6. Fixing with `int()` and `float()`
+
+- `int()` → converts string to integer
+- `float()` → converts string to float
+
+**Two-step conversion:**
+```python
+w = input("Enter width : ")
+width = int(w)
+
+h = input("Enter height : ")
+height = int(h)
+```
+
+**Combined (one-line) conversion — preferred style:**
+```python
+width = int(input("Enter width : "))
+height = int(input("Enter height : "))
+
+area = width*height
+print("Area of rectangle = ", area)
+```
+Output:
+```
+Enter width: 20
+Enter height: 30
+Area of rectangle = 600
+```
+
+**Using `float()` for decimal values:**
+```python
+amount = float(input("Enter Amount : "))
+rate = float(input("Enter rate of interest : "))
+
+interest = amount*rate/100
+print("Amount: ", amount, "Interest: ", interest)
+```
+Output:
+```
+Enter Amount: 12500
+Enter rate of interest: 6.5
+Amount: 12500.0 Interest: 812.5
+```
+
+## 7. The `print()` Function
+
+- Built-in function to display output on console (`sys.stdout`).
+- Multiple expressions inside `print()` must be separated by **commas**.
+
+```python
+a = "Hello World"
+b = 100
+c = 25.50
+print(b, c, b-c)
+print(pow(100, 0.5), pow(c, 2))
+```
+- `pow(x, 0.5)` → square root of x
+- `pow(x, 2)` → square of x
+
+### `sep` Parameter
+- By default, comma-separated items in `print()` are separated by a **space**.
+- Use `sep=` to define a custom separator.
+
+```python
+city = "Hyderabad"
+state = "Telangana"
+country = "India"
+print(city, state, country, sep=',')
+```
+Output:
+```
+Hyderabad,Telangana,India
+```
+
+### `end` Parameter
+- By default, `print()` ends with a **newline (`\n`)**, so each `print()` output goes to a new line.
+- Use `end=` to change this behavior (e.g., to keep output on the same line).
+
+```python
+print("City:", city, end=" ")
+print("State:", state)
+```
+Output:
+```
+City: Hyderabad State: Telangana
+```
+
+## 8. Key Takeaways (Quick Revision)
+
+| Concept | Key Point |
+|---|---|
+| `input()` | Always returns a **string** |
+| `raw_input()` | Python 2.7 version of `input()` |
+| `int(input())` | Convert input to integer |
+| `float(input())` | Convert input to float |
+| `print()` default separator | Space `" "` |
+| `print()` default line ending | Newline `"\n"` |
+| `sep=` | Custom separator between printed items |
+| `end=` | Custom ending character (default is newline) |
