@@ -954,3 +954,306 @@ Compare **memory locations** (object identity), not values.
 - [ ] Assignment operators are shorthand for "operate-and-store"
 - [ ] Precedence order — exponent highest, logical (`not/or/and`) lowest
 
+# Python Arithmetic Operators — Revision Notes
+
+## 1. Overview
+- Arithmetic operators perform math operations: addition, subtraction, multiplication, division, etc.
+- They are **binary operators** — always operate on **two operands**.
+- Python supports **mixed arithmetic**: the two operands can be of different number types (int, float, complex).
+
+## 2. List of Arithmetic Operators
+(Assume `a = 10, b = 20`)
+
+| Operator | Name | Example |
+|---|---|---|
+| `+` | Addition | `a + b = 30` |
+| `-` | Subtraction | `a - b = -10` |
+| `*` | Multiplication | `a * b = 200` |
+| `/` | Division | `b / a = 2` |
+| `%` | Modulus | `b % a = 0` |
+| `**` | Exponent | `a**b = 10**20` |
+| `//` | Floor Division | `9 // 2 = 4` |
+
+---
+
+## 3. Addition (`+`)
+- Adds two numeric operands.
+- **int + int → int**
+- **int + float → float**
+- **complex + float → complex** (float adds only to the real part)
+
+```
+a = 10+5j; b = 20.5
+a + b = (30.5+5j)
+```
+
+---
+
+## 4. Subtraction (`-`)
+- Subtracts the second operand from the first.
+- Result is negative if the second operand is larger.
+- **complex - float** → only the real part changes; imaginary part stays as in the complex operand (sign flips depending on order).
+
+```
+a = 10+5j; b = 20.5
+a - b = (-10.5+5j)
+b - a = (10.5-5j)
+```
+
+---
+
+## 5. Multiplication (`*`)
+- Returns product of two operands.
+- Sign rules: (−)×(−) = +, (+)×(−) = −.
+- Order of operands does not change result (commutative).
+- **complex × float** → both real and imaginary parts of the complex number get multiplied by the float.
+
+```
+a = 10+5j; b = 20.5
+a * b = (205+102.5j)
+```
+
+---
+
+## 6. Division (`/`)
+- Symbol: `/` (forward slash).
+- **Numerator ÷ Denominator.**
+- Result is **always a float**, even for two integers.
+- Raises **`ZeroDivisionError`** if denominator is 0.
+- **complex / float** → both real & imaginary parts divided by the float.
+- If numerator = 0 (and denominator ≠ 0) → result is always `0.0`.
+
+```
+a = 7.5+7.5j; b = 2.5
+a / b = (3+3j)
+```
+
+**Error example:**
+```
+a = 0; b = 2.5
+b / a  →  ZeroDivisionError: float division by zero
+```
+
+---
+
+## 7. Modulus (`%`)
+- Also called **Remainder operator**.
+- Returns the remainder after integer division of numerator by denominator.
+- `10 % 3 = 1` (quotient 3, remainder 1)
+- If numerator is completely divisible → remainder is `0`.
+- If numerator < denominator → remainder = numerator.
+- If either operand is a **float**, result is always a **float**.
+- Raises `ZeroDivisionError` if denominator is 0.
+- **Not supported for complex numbers** → raises `TypeError`.
+
+```
+a = 10; b = 4
+a % b = 2
+b % a = 4
+```
+
+---
+
+## 8. Exponent (`**`)
+- Symbol: `**` (double asterisk) — "a raised to power b".
+- **int ** int → int**
+- **float involved → float**
+- **complex involved → complex**
+- Base `0` → result is `0`.
+- Exponent `0` → result is always `1` (as float if base is float: `1.0`).
+
+```
+a = 1+2j; b = 4
+a ** b = (-7-24j)
+```
+
+---
+
+## 9. Floor Division (`//`)
+- Also called **integer division**. Symbol: `//`.
+- Returns the **quotient with the fractional part removed** — NOT the same as truncation when negatives are involved.
+- If both operands positive → strips decimal part (rounds toward zero effectively since both positive).
+  - `9.8 // 2` → pure division = 4.9 → floor = **4**
+- If one operand is negative → result is **rounded away from zero / toward negative infinity**.
+  - `-9.8 // 2` → pure division = -4.9 → floor = **-5**
+
+```
+a = 9;  b = -2   → a // b = -5
+a = 10; b = 1.5  → a // b = 6.0
+a = -10; b = 1.5 → a // b = -7.0
+```
+
+---
+
+## 10. Precedence & Associativity (Arithmetic Group)
+
+| Operator(s) | Description | Associativity |
+|---|---|---|
+| `**` | Exponent | **Right to Left** |
+| `%  *  /  //` | Modulus, Multiplication, Division, Floor Division | **Left to Right** |
+| `+  -` | Addition, Subtraction | **Left to Right** |
+
+> **Key exception:** Exponent (`**`) is the ONLY arithmetic operator with right-to-left associativity. All others go left to right.
+
+---
+
+## 11. Arithmetic with Complex Numbers — Summary
+
+| Operation | Rule |
+|---|---|
+| Addition/Subtraction | Add/subtract real parts together and imaginary parts together |
+| Multiplication | Uses binomial expansion: `(a+bj)*(x+yj) = (ax−by) + (ay+xb)j` |
+| Division | Multiply numerator & denominator by the **conjugate** of the denominator, then simplify |
+| Modulus (`%`) | **Not supported** — raises `TypeError` |
+| Floor Division (`//`) | **Not supported** for complex numbers |
+
+**Conjugate:** flips the sign of the imaginary part.
+```python
+a = 5 + 6j
+a.conjugate()   # → (5-6j)
+```
+
+**Multiplication example:**
+```
+a = 6+4j; b = 3+2j
+a*b = (18-8) + (12+12)j = 10+24j
+```
+
+**Division example (using conjugate):**
+```
+a = 6+4j; b = 3+2j
+a/b = (6+4j)(3-2j) / (3+2j)(3-2j) = 26/13 = (2+0j)
+```
+
+---
+
+## Quick Revision Checklist
+- [ ] `/` always returns float; `//` returns floor value
+- [ ] Modulus & floor division are **undefined for complex numbers**
+- [ ] Exponent (`**`) has **right-to-left** associativity — the exception among arithmetic ops
+- [ ] Floor division with negative operand rounds **away from zero**, not just truncates
+- [ ] Complex number math: add/subtract component-wise; multiply via binomial expansion; divide using the conjugate
+- [ ] `ZeroDivisionError` is raised for `/` and `%` with denominator 0 (not for `**`)
+
+# Python Comparison Operators — Revision Notes
+
+## 1. Overview
+- Comparison operators (a.k.a. **relational operators**) are heavily used in conditional statements (`if`, `elif`, `else`) and loops (`while`, `for`).
+- They are **binary operators** (need two operands).
+- An expression using a comparison operator is a **Boolean expression** — always evaluates to `True` or `False`.
+
+## 2. The Six Comparison Operators
+
+| Operator | Meaning | Example |
+|---|---|---|
+| `<` | Less than | `a < b` |
+| `>` | Greater than | `a > b` |
+| `<=` | Less than or equal to | `a <= b` |
+| `>=` | Greater than or equal to | `a >= b` |
+| `==` | Is equal to | `a == b` |
+| `!=` | Is not equal to | `a != b` |
+
+- Operands can be Python **literals, variables, or expressions**.
+- Since Python supports **mixed arithmetic**, operands of different number types can be compared.
+
+---
+
+## 3. Comparison of Integers
+```python
+a = 5; b = 7
+a > b   # False
+a < b   # True
+```
+
+## 4. Comparison of Int vs Float
+- Value comparison, not type comparison — `10 == 10.0` → `True`.
+```python
+a = 10; b = 10.0
+a == b   # True
+a != b   # False
+```
+
+## 5. Comparison of Complex Numbers
+- Complex numbers **do NOT support `<` and `>`**.
+- They **DO support `==` and `!=`**.
+
+```python
+a = 10+1j; b = 10-1j
+a == b   # False
+a != b   # True
+a < b    # TypeError: '<' not supported between instances of 'complex' and 'complex'
+```
+
+**Key rule:** Using `<` or `>` on complex numbers → raises `TypeError`.
+
+---
+
+## 6. Comparison of Booleans
+- In Python, `True == 1` and `False == 0` internally.
+- Any non-zero number is treated as `True`.
+- Booleans CAN be compared with `<`, `>`, `==`, `!=`.
+
+```python
+a = True; b = False
+a < b   # False   (1 < 0 → False)
+a > b   # True    (1 > 0 → True)
+```
+> Interesting fact from the text: `False < True` evaluates to `True`.
+
+---
+
+## 7. Comparison of Sequence Types
+
+### General Rule
+- Only **similar sequence types** can be compared.
+- A `tuple` **cannot** be compared with a `list`, even with identical elements → raises `TypeError`.
+
+```python
+a = (1,2,3); b = [1,2,3]
+a < b   # TypeError: '<' not supported between instances of 'tuple' and 'list'
+```
+
+### Lexicographical Ordering (how sequences are compared)
+1. Compare item at index 0 of both sequences.
+2. If equal, move to index 1, then 2, etc.
+3. Stop at the first index where items differ — the comparison result depends on those two items.
+4. If one sequence is a prefix (initial sub-sequence) of the other, the **shorter sequence is considered smaller**.
+5. If **all** items are equal and lengths match, the sequences are equal.
+
+**String example (Unicode order):**
+```python
+a = 'BAT'; b = 'BALL'
+a < b   # False
+a > b   # True   ('T' comes after 'L' in Unicode)
+```
+
+**Tuple example:**
+```python
+a = (1,2,4); b = (1,2,3)
+a < b   # False
+a > b   # True   (differ at index 2: 4 > 3)
+```
+
+---
+
+## 8. Comparison of Dictionary Objects
+- `<` and `>` are **NOT defined** for dictionaries → raises `TypeError: '<' not supported between instances of 'dict' and 'dict'`.
+- `==` / `!=` work — as per the source material, equality is checked by **comparing the number of key-value pairs (length)**; a dict with fewer elements is treated as "less than" one with more (per this text's explanation).
+
+```python
+a = {1:1, 2:2}
+b = {2:2, 1:1, 3:3}
+a == b   # False
+a != b   # True
+```
+
+---
+
+## Quick Revision Checklist
+- [ ] There are **6** comparison operators: `<  >  <=  >=  ==  !=`
+- [ ] Complex numbers: only `==` / `!=` work; `<` / `>` → `TypeError`
+- [ ] Booleans behave as integers (`True=1`, `False=0`) and support all 6 operators
+- [ ] Different sequence types (e.g., tuple vs list) **cannot** be compared → `TypeError`
+- [ ] Same-type sequences are compared **lexicographically**, index by index
+- [ ] Shorter sequence that's a prefix of the longer one is considered smaller
+- [ ] Dictionaries: `<` / `>` not supported; equality is checked via `==` / `!=`
