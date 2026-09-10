@@ -1087,11 +1087,11 @@ a = -10; b = 1.5 → a // b = -7.0
 
 ## 10. Precedence & Associativity (Arithmetic Group)
 
-| Operator(s) | Description | Associativity |
-|---|---|---|
-| `**` | Exponent | **Right to Left** |
-| `%  *  /  //` | Modulus, Multiplication, Division, Floor Division | **Left to Right** |
-| `+  -` | Addition, Subtraction | **Left to Right** |
+| Operator(s) | Description | Associativity | Example |
+|---|---|---|---|
+| `**` | Exponent | **Right to Left** | a ** (b ** c) |
+| `%  *  /  //` | Modulus, Multiplication, Division, Floor Division | **Left to Right** | (a / b)/c |
+| `+  -` | Addition, Subtraction | **Left to Right** | (a + b) + c |
 
 > **Key exception:** Exponent (`**`) is the ONLY arithmetic operator with right-to-left associativity. All others go left to right.
 
@@ -1255,7 +1255,7 @@ a != b   # True
 - [ ] Booleans behave as integers (`True=1`, `False=0`) and support all 6 operators
 - [ ] Different sequence types (e.g., tuple vs list) **cannot** be compared → `TypeError`
 - [ ] Same-type sequences are compared **lexicographically**, index by index
-- [ ] Shorter sequence that's a prefix of the longer one is considered smaller
+- [ ] Shorter sequence that's a prefix of the longer one is considered smaller example a=[1,2],b=[1,2,3] b>a #True
 - [ ] Dictionaries: `<` / `>` not supported; equality is checked via `==` / `!=`
 
 # Python Assignment Operators — Revision Notes
