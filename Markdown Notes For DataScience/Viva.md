@@ -226,55 +226,98 @@ I'd explain it like this: *"When the page loads, it runs a query to find the hig
 
 These are standard CS/software-engineering definitions examiners commonly ask alongside project questions. Learn the concept, then optionally connect it back to your project.
 
-### Modules
-"A module is a self-contained, independent unit of a system that handles one specific piece of functionality. Multiple modules combine to form the complete system. In my project, examples are the Appointment module, Donor module, and Staff module — each handles its own insert/search/update/delete logic independently."
+# Software Engineering & Database Concepts (Quick Reference Guide)
 
-### ER Diagram (Entity-Relationship Diagram)
-"An ER diagram is a visual representation of the entities in a system — like people, places, or objects — and the relationships between them. For example, in my project, a 'Donor' entity relates to a 'Blood Stock' entity through a 'donates' relationship, and a 'Patient' relates to 'Appointment' through a 'books' relationship."
+## Core System Concepts
 
-### DFD (Data Flow Diagram)
-"A DFD shows how data moves through a system — the inputs, the processes that transform the data, and the outputs. It doesn't show control logic, just data flow. For my project, a Level-0 DFD would show data flowing from the Admin/User into processes like 'Manage Appointment' or 'Manage Blood Stock,' and then into the database."
-
-### Class Diagram
-"A class diagram is a static structural diagram used in object-oriented design. It shows the classes in a system, their attributes, their methods/operations, and the relationships between classes — like inheritance or association. It's different from an ER diagram because it also shows behavior (methods), not just data and relationships."
+### Module
+A small, self-contained part of a software project that handles one specific job. 
+* **Example:** The *Donor Module* only handles donor details (add, update, delete), while the *Appointment Module* only handles booking schedules.
 
 ### Database
-"A database is an organized, structured collection of data that's stored and accessed electronically — for example, my `choti` database, which stores all the tables like Appointment, Donor, Patient, and Staff."
+A structured digital storage box used to store, organize, and retrieve project data electronically.
+* **Example:** A database storing separate tables for `Appointment`, `Donor`, `Patient`, and `Staff`.
 
 ### DBMS (Database Management System)
-"A DBMS is software that lets you create, manage, and access a database — it handles storage, retrieval, updates, and security of the data. Examples include SQL Server, MySQL, and Oracle."
+The software program used to control, read, edit, and secure a database.
+* **Examples:** MySQL, Oracle, Microsoft SQL Server.
 
-### RDBMS (Relational DBMS)
-"An RDBMS is a DBMS that stores data in the form of tables — rows and columns — and uses keys to establish relationships between those tables. SQL Server, which I used, is an RDBMS. My tables like Donor, Patient, and Appointment are all related through keys."
+### RDBMS (Relational Database Management System)
+A specific type of DBMS that organizes data into tables (rows and columns) and links them together using shared keys.
+* **Example:** SQL Server linking a `Patient` table to an `Appointment` table.
 
-### Key types
-- **Super Key** — "One attribute or a set of attributes that can uniquely identify a row in a table. A table can have multiple super keys."
-- **Candidate Key** — "A minimal super key — meaning it has no extra/redundant attributes. It's a super key with nothing removable."
-- **Primary Key** — "A candidate key that's chosen to be the main unique identifier for a table. It can't be null and there's only one per table. In my Appointment table, `A_no` is the primary key."
-- **Alternate Key** — "Any candidate key that was NOT chosen as the primary key — it could have been used to uniquely identify rows, but wasn't picked."
-- **Foreign Key** — "A column in one table that refers to the primary key of another table, used to link the two tables and maintain data integrity. For example, a `Donor_ID` in my Appointment table could be a foreign key referencing the Donor table."
+---
+
+## Diagrams & Design Tools
+
+### ER Diagram (Entity-Relationship Diagram)
+A visual flowchart showing the main items (entities) in a system and how they connect to each other.
+* **Example:** A diagram showing that a **Patient** *(Entity)* **Books** *(Relationship)* an **Appointment** *(Entity)*.
+
+### DFD (Data Flow Diagram)
+A diagram showing how input data enters the system, which process transforms it, and where it gets saved in the database.
+* **Key Detail:** It tracks the path of data, not system logic or decision-making.
+
+### Class Diagram
+A blueprint used in Object-Oriented Programming showing a system's structures, including their attributes (data), methods (actions), and connections.
+* **Key Difference:** Unlike an ER diagram, a Class Diagram shows **behavior** (what the system *does*) alongside the data structure.
 
 ### PERT Chart
-"A PERT (Program Evaluation and Review Technique) chart is a network diagram that uses boxes/nodes to represent tasks and arrows to show dependencies between them — used for planning and scheduling project timelines, especially for identifying the critical path."
+A network diagram with boxes and directional arrows used to track project tasks, map dependencies, and find the longest path to project completion (critical path).
 
 ### Gantt Chart
-"A Gantt chart is a bar chart used for project scheduling — it shows dates along the x-axis and individual tasks along the y-axis, with horizontal bars showing the duration of each task. It's simpler to read than a PERT chart but doesn't show task dependencies as clearly."
+A horizontal bar-chart schedule showing dates along the bottom axis and task durations as lines/bars across time.
+
+---
+
+## Database Keys
+
+* **Super Key:** Any single column or group of columns that can uniquely identify a row in a table.
+* **Candidate Key:** A minimal Super Key with no extra or useless columns.
+* **Primary Key:** The single Candidate Key chosen as the official unique ID for every record in a table (cannot be empty/NULL).
+* **Alternate Key:** Any Candidate Key that was **not** selected to be the Primary Key.
+* **Foreign Key:** A column in one table that links directly to the Primary Key of a different table to connect both records.
+
+---
+
+## Development Lifecycle & Specifications
 
 ### SDLC (Software Development Life Cycle)
-"SDLC is the structured process followed to build software — typically including phases like Requirement Analysis, Design, Implementation/Coding, Testing, Deployment, and Maintenance. I followed this process for my project: starting with requirement gathering for the blood bank's needs, then designing the database and ER diagram, then coding the ASP.NET pages, then testing each module, and finally preparing it for use."
+The step-by-step framework used to plan, build, test, and maintain a software application from start to finish.
+1. Requirement Gathering
+2. System Design
+3. Coding/Implementation
+4. Testing
+5. Deployment & Maintenance
 
 ### SRS (Software Requirement Specification)
-"An SRS is a document that describes in detail what the software is supposed to do — its functional and non-functional requirements, the environment it runs in, and any constraints. It acts as an agreement between what the client wants and what the developer will build. My project report includes an SRS section covering things like the minimum hardware/software requirements and the system's intended functionality."
+A detailed document outlining what a software project must do, its hardware/software requirements, and its operational limits before coding starts.
 
-### OOPs concepts
-- **Encapsulation** — "Wrapping data and the methods that operate on that data into a single unit (a class), and restricting direct access to some of the object's components — usually through private fields with public methods."
-- **Inheritance** — "A class (child) can inherit properties and behavior from another class (parent), allowing code reuse. For example, `appointInsert.aspx.cs` inherits from `System.Web.UI.Page` in my project."
-- **Polymorphism** — "The ability for a method or object to take multiple forms — like method overloading (same method name, different parameters) or overriding (a subclass redefining a parent's method)."
-- **Abstraction** — "Hiding complex implementation details and showing only the necessary features to the user — for example, when I call `cmd.ExecuteNonQuery()`, I don't need to know how ADO.NET internally executes that against SQL Server."
+---
 
-### Testing
-"Testing is the process of evaluating software to check that it meets the requirements and is free of defects. The two main types are:
-- **White Box Testing** — testing with knowledge of the internal code structure and logic; the tester checks the actual code paths, conditions, and loops.
-- **Black Box Testing** — testing without knowledge of internal code, just checking that given an input, the correct output/behavior is produced — like testing that entering a valid Donor ID and clicking Search returns the right donor record.
+## OOPs Concepts (Object-Oriented Programming)
 
-For my project, I mainly did black box testing — checking that entering valid/invalid data into forms like Login, Appointment, and Donor entry produced the correct results (successful insert, or the right validation error)."
+### Encapsulation
+Bundling data and methods together inside one single class while hiding internal details from direct outside access.
+
+### Inheritance
+Allowing a new class (child) to automatically reuse code, attributes, and actions from an existing class (parent).
+
+### Polymorphism
+The ability of a single method or function to perform differently depending on the input parameters or context (e.g., Method Overloading or Overriding).
+
+### Abstraction
+Hiding complex backend processes and only displaying the simple, essential controls to the end user.
+
+---
+
+## Software Testing
+
+### Testing Definition
+The process of executing and verifying software to catch bugs and confirm it works according to design specs.
+
+### White Box Testing
+Testing the internal code structure, loops, and logic directly (requires full view of the source code).
+
+### Black Box Testing
+Testing the application from an end-user perspective by feeding inputs and checking outputs without looking at the internal source code.
