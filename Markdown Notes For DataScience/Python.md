@@ -1836,7 +1836,7 @@ def intr(details):
         case [amt, duration] if amt < 10000:
             return amt*10*duration/100
         case [amt, duration] if amt >= 10000:
-            return amt*15*duration/100
+            return amt*15*duration/100            
 ```
 - Add an `if` guard after the pattern for extra conditions.
 
@@ -1850,3 +1850,560 @@ def intr(details):
 
 **One-line summary:** `match-case` = smarter `switch` that can also unpack sequences and add conditions.
 
+# Python `for` Loop — Quick Revision Notes
+
+## What is it?
+- Loops over items of any **sequence** (list, tuple, string) or **iterable** (dict, range).
+- Runs the same block of code once for **each item**.
+
+## Basic Syntax
+```python
+for iterating_var in sequence:
+    statement(s)
+```
+- `iterating_var` takes the value of each item, one at a time.
+- Loop ends when the sequence is exhausted.
+
+## 1. `for` with Strings
+- A string = sequence of characters → loop over each character.
+```python
+for char in "hello":
+    if char not in 'aeiou':
+        print(char, end='')
+```
+→ prints only non-vowel characters.
+
+## 2. `for` with Tuples
+```python
+numbers = (34,54,67,21,78)
+total = 0
+for num in numbers:
+    total += num
+print("Total =", total)
+```
+- Works because tuples are indexed sequences.
+
+## 3. `for` with Lists
+```python
+numbers = [34,54,67,21,78]
+for num in numbers:
+    if num % 2 == 0:
+        print(num)
+```
+- Same idea — traverse each item, apply a condition.
+
+## 4. `for` with `range()`
+```python
+range(start, stop, step)
+```
+| Param | Meaning | Default |
+|---|---|---|
+| start | first value | 0 |
+| stop | loop runs till stop−1 | required |
+| step | increment | 1 |
+
+```python
+for num in range(5):        # 0 1 2 3 4
+for num in range(10, 20):   # 10 ... 19
+for num in range(1, 10, 2): # 1 3 5 7 9
+```
+
+## 5. `for` with Dictionaries
+- Dicts have **no positional index**, but are still iterable.
+- Plain `for x in dict` → gives **keys** only.
+```python
+numbers = {10:"Ten", 20:"Twenty"}
+for x in numbers:
+    print(x, ":", numbers[x])   # access value via key
+```
+- Useful dict methods (all return iterable "view objects"):
+  - `.keys()` → keys only
+  - `.values()` → values only
+  - `.items()` → (key, value) tuples
+```python
+for x in numbers.items():
+    print(x)   # (10, 'Ten'), (20, 'Twenty') ...
+```
+
+## 6. `for...else`
+- `else` block runs **only if the loop completes without hitting `break`**.
+```python
+for num in range(10, 20):
+    for i in range(2, num):
+        if num % i == 0:
+            print(num, "=", i, "*", num//i)
+            break
+    else:
+        print(num, "is a prime number")
+```
+- Classic use case: **prime number check** — if no factor breaks the inner loop, `else` confirms it's prime.
+
+## Key Points to Remember
+| Concept | Note |
+|---|---|
+| Works on | list, tuple, string, dict, range — anything iterable |
+| Dict default iteration | over **keys** |
+| `range(start, stop, step)` | stop is **exclusive** |
+| `for...else` | `else` skipped if `break` is hit |
+
+**One-line summary:** `for` loop = go through each item of a sequence/iterable and run the block; pair with `else` to detect "loop finished without breaking."
+
+# Python `for...else` Loop — Quick Revision Notes
+
+## What is it?
+- `for` loop can have an optional **`else` block**.
+- `else` runs **only if the loop finishes all iterations normally** — i.e., **no `break`** was hit.
+- If `break` occurs → `else` is **skipped**.
+
+## Basic Syntax
+```python
+for variable_name in iterable:
+    # loop statements
+else:
+    # runs only if loop completed without break
+```
+
+## 1. Normal Completion (no break)
+```python
+for count in range(6):
+    print("Iteration no.", count)
+else:
+    print("for loop over. Now in else block")
+print("End of for loop")
+```
+- Loop runs fully → `else` executes → then code after the loop runs.
+
+## 2. For-Else Without `break`
+```python
+for i in ['T', 'P']:
+    print(i)
+else:
+    print("ForLoop-else statement successfully executed")
+```
+- No `break` anywhere → `else` always executes.
+
+## 3. For-Else With `break`
+```python
+for i in ['T', 'P']:
+    print(i)
+    break
+else:
+    print("Loop-else statement successfully executed")
+```
+Output:
+```
+T
+```
+- Loop stops at first item due to `break` → `else` is **completely skipped**.
+
+## 4. For-Else With `break` + `if` Condition
+```python
+def positive_or_negative():
+    for i in [5, 6, 7]:
+        if i >= 0:
+            print("Positive number")
+        else:
+            print("Negative number")
+            break
+    else:
+        print("Loop-else Executed")
+```
+- All numbers `[5,6,7]` are positive → loop never hits `break` → `else` runs at the end (`"Loop-else Executed"`).
+- If any number were negative, `break` would fire → `else` would be skipped.
+
+## Key Points to Remember
+| Situation | Does `else` run? |
+|---|---|
+| Loop completes all iterations | ✅ Yes |
+| Loop exits early via `break` | ❌ No |
+| No `break` statement used at all | ✅ Yes (always) |
+
+**One-line summary:** `for...else` → `else` = "loop finished **without interruption**." Think of it as a **"no-break confirmation"** block, often used to check conditions like primality or search success.
+
+# Python `while` Loop — Quick Revision Notes
+
+## What is it?
+- Repeats a block of statements **as long as a condition (boolean expression) is True**.
+- Stops the moment the condition becomes **False** → control moves to the next line after the loop.
+
+## Basic Syntax
+```python
+while expression:
+    statement(s)
+```
+- Indentation groups statements into the loop's block (Python uses indentation, not `{}`).
+- "True" = any non-zero value.
+
+## Example 1 — Basic Counter
+```python
+count = 0
+while count < 5:
+    count += 1
+    print("Iteration no.", count)
+print("End of while loop")
+```
+- Runs 5 times (count = 1 to 5), then exits when `count < 5` is False.
+
+## Example 2 — Condition Based on Input
+```python
+var = '0'
+while var.isnumeric() == True:
+    var = input("enter a number..")
+    if var.isnumeric() == True:
+        print("Your input", var)
+```
+- Loop continues as long as input is numeric; stops on first non-numeric entry.
+
+## Infinite `while` Loop
+- Occurs when the condition **never becomes False**.
+```python
+var = 1
+while var == 1:   # condition always True → infinite loop
+    num = int(input("Enter a number: "))
+    print("You entered:", num)
+```
+- Must be stopped manually (e.g., `CTRL+C`).
+- **Useful case:** server programs that must run continuously to keep listening for clients.
+
+## `while...else`
+- Like `for...else`: `else` block runs when the condition becomes **False normally** (loop wasn't broken out of).
+```python
+count = 0
+while count < 5:
+    count += 1
+    print("Iteration no.", count)
+else:
+    print("While loop over. Now in else block")
+```
+- Same rule as `for-else`: if a `break` were used inside the loop, `else` would be **skipped**.
+
+## Single-Statement Suites
+- If the loop body is just **one statement**, it can be written on the same line as `while`.
+```python
+flag = 0
+while (flag): print("Given flag is really true!")
+print("Good bye!")
+```
+- Since `flag = 0` (False), loop body never runs → prints only "Good bye!".
+- Changing `flag = 1` → infinite loop (need `CTRL+C` to stop).
+
+## Key Points to Remember
+| Concept | Note |
+|---|---|
+| Loop runs while | condition is **True** |
+| Loop stops when | condition becomes **False** |
+| Infinite loop | condition never turns False |
+| `while...else` | `else` skipped only if `break` used |
+| One-liner | allowed if body = single statement |
+
+**One-line summary:** `while` loop = repeat until condition fails; watch out for infinite loops, and use `else` to detect a "clean" (non-`break`) exit.
+
+# Python `pass` Statement — Quick Revision Notes
+
+## What is it?
+- A **null statement** — does absolutely nothing when executed.
+- Used when a statement is **syntactically required** but no action is needed.
+- Acts as a **placeholder** for code to be written later, preventing a `SyntaxError`.
+
+## Basic Syntax
+```python
+pass
+```
+
+## Where it's Used
+- Inside **functions/classes** whose implementation isn't written yet.
+- Inside **loops** (`for`, `while`) or `if` blocks as a placeholder.
+
+## Example — Inside a Loop
+```python
+for letter in 'Python':
+    if letter == 'h':
+        pass
+        print('This is pass block')
+    print('Current Letter :', letter)
+print("Good bye!")
+```
+- When `letter == 'h'`, `pass` does nothing → execution just moves to the next line (`print('This is pass block')`).
+- `pass` itself has **zero effect** on the flow — it's just a filler.
+
+## Infinite Loop with `pass`
+```python
+while True: pass
+# Ctrl-C to stop
+```
+- Loop body = just `pass` → does nothing, forever.
+- Common way to write a **"do nothing" infinite loop** (e.g., as a temporary stub).
+
+## `...` (Ellipsis) as an Alternative
+- Python 3.x allows **`...`** (three dots) in place of `pass`.
+- Same purpose: placeholder for code to be filled in later.
+```python
+def func1():
+    ...        # alternative to pass
+
+def func2(): ...   # works on same line too
+
+func1()   # does nothing
+func2()   # does nothing
+```
+
+## Key Points to Remember
+| Feature | Detail |
+|---|---|
+| Effect | None — does nothing |
+| Purpose | Placeholder to avoid `SyntaxError` |
+| Common use | Empty function/class bodies, loop stubs |
+| Alternative | `...` (Ellipsis), Python 3.x only |
+
+**One-line summary:** `pass` = "do nothing" placeholder that keeps your code syntactically valid while you plan to fill in logic later.
+
+# Python Functions — Quick Revision Notes
+
+## What is a Function?
+- A reusable block of code that performs a specific task.
+- Gives **modularity** + **code reuse**.
+
+## Types of Functions
+| Type | Example |
+|---|---|
+| Built-in | `print()`, `len()`, `sum()`, `int()` |
+| Built-in module functions | Need `import` first |
+| User-defined | Functions you write yourself |
+
+## Defining a Function
+```python
+def function_name(parameters):
+    "docstring (optional)"
+    function_suite
+    return [expression]
+```
+- Starts with `def` + name + `()`.
+- Body indented after `:`.
+- `return` sends a value back; `return` with nothing = `return None`.
+- Parameters are **positional by default** (order matters).
+
+### Example
+```python
+def greetings():
+    print("Hello World")
+    return
+```
+
+## Calling a Function
+```python
+def printme(str):
+    print(str)
+    return
+
+printme("First call")
+printme("Second call")
+```
+- Call by name; pass arguments in `()` if required, else leave empty.
+
+## Pass by Reference vs Value
+- Python passes **by reference** — both actual & formal argument point to the **same object** (`id()` is same when passed).
+- Behavior differs by **mutability**:
+
+### Immutable objects (int, str, tuple)
+```python
+def testfunction(arg):
+    arg = arg + 1     # creates a NEW object
+
+var = 10
+testfunction(var)
+print(var)   # still 10 — unchanged
+```
+- Reassigning inside function → new object created → original untouched.
+
+### Mutable objects (list, dict)
+```python
+def testfunction(arg):
+    arg.append(100)   # modifies SAME object
+
+var = [10, 20, 30, 40]
+testfunction(var)
+print(var)   # [10, 20, 30, 40, 100] — changed!
+```
+- Modifying in-place → changes reflect in original variable.
+
+## Function Arguments
+- **Formal parameters** = variables in function definition.
+- **Actual arguments** = values passed when calling.
+```python
+def greetings(name):
+    print("Hello {}".format(name))
+
+greetings("Samay")   # Hello Samay
+greetings("Steven")  # Hello Steven
+```
+
+## Key Points to Remember
+| Concept | Note |
+|---|---|
+| Definition keyword | `def` |
+| Return nothing | `return` = `return None` |
+| Pass mechanism | Always by reference (same `id()`) |
+| Immutable + reassign | New object → original unchanged |
+| Mutable + in-place change | Original object changes too |
+
+**One-line summary:** Functions = reusable code blocks; Python always passes by reference, but immutables "look" unchanged because reassignment creates a new object, while mutables truly change if modified in-place.
+
+# Python Default Arguments — Quick Revision
+
+## What
+- A default argument is a value assigned to a parameter in the function definition.
+- Used automatically **if no value is passed** for that argument in the call.
+- If a value **is** passed, it overrides the default.
+
+```python
+def showinfo(name, city="Hyderabad"):
+    print("Name:", name)
+    print("City:", city)
+
+showinfo(name="Ansh", city="Delhi")   # City: Delhi (override)
+showinfo(name="Shrey")                # City: Hyderabad (default used)
+```
+
+## Key Rule
+- Default arguments **must come after** non-default arguments in the function signature.
+  ```python
+  def fn(a, b=10):    # OK
+  def fn(a=10, b):    # SyntaxError
+  ```
+
+## Omitting Later Arguments
+```python
+def percent(phy, maths, maxmarks=200):
+    return (phy + maths) * 100 / maxmarks
+
+percent(60, 70)        # 65.0  -> uses default maxmarks=200
+percent(40, 46, 100)   # 86.0  -> overrides default
+```
+
+## ⚠️ Mutable Default Argument Trap
+- Default values are evaluated **once**, at function *definition* time — not on every call.
+- If the default is a **mutable object** (list, dict, set) and the function mutates it, changes **persist across calls**.
+
+```python
+def fcn(nums, numericlist=[]):
+    numericlist.append(nums + 1)
+    print(numericlist)
+
+fcn(66)   # [67]
+fcn(68)   # [67, 69]      <-- same list reused!
+fcn(70)   # [67, 69, 71]
+```
+
+### Why
+- The list is created **once** when `def` runs, and every call without an explicit `numericlist` argument reuses that **same object** in memory.
+
+### Safe Fix
+```python
+def fcn(nums, numericlist=None):
+    if numericlist is None:
+        numericlist = []
+    numericlist.append(nums + 1)
+    print(numericlist)
+```
+
+## One-Line Takeaways
+- Default args → fallback values when call omits them.
+- Must follow non-default args in definition order.
+- Immutable defaults (int, str, tuple) = safe.
+- Mutable defaults (list, dict) = evaluated once → shared/persisted state bug. Use `None` + init inside function instead.
+
+# Python Keyword Arguments — Quick Revision
+
+## What
+- Keyword (named) arguments let you pass values by explicitly naming the parameter.
+- Parameter names in the function definition act as the keywords.
+
+```python
+def printinfo(name, age):
+    print("Name:", name)
+    print("Age:", age)
+
+printinfo("Naveen", 29)          # positional
+printinfo(name="miki", age=30)   # keyword
+```
+
+## Order Doesn't Matter (for keyword args)
+- Positional arguments are assigned strictly by position/order.
+- Keyword arguments can be passed in **any order** — Python matches by name, not position.
+
+```python
+def division(num, den):
+    print(num / den)
+
+division(10, 5)            # positional -> num=10, den=5 -> 2.0
+division(5, 10)             # positional -> num=5, den=10 -> 0.5
+
+division(num=10, den=5)     # keyword -> 2.0
+division(den=5, num=10)     # keyword, reordered -> still 2.0
+```
+
+## Mixed Calling
+- You can combine positional and keyword arguments in one call.
+- **Rule:** all positional arguments must come **before** any keyword arguments.
+
+```python
+division(10, den=5)     # OK   -> positional first, keyword after
+division(num=5, 10)     # ERROR -> keyword before positional
+```
+
+```
+SyntaxError: positional argument follows keyword argument
+```
+*(Older Python versions phrase it as "non-keyword arg after keyword arg" — same rule.)*
+
+## One-Line Takeaways
+- Keyword args = call by parameter name, not position.
+- Order is irrelevant when using keyword args.
+- Mixed calls allowed, but **positional must precede keyword** — otherwise `SyntaxError`.
+
+# Python Keyword-Only Arguments — Quick Revision
+
+## What
+- Normally, keyword arguments are **optional** — you can pass values positionally or by name.
+- A **keyword-only** argument *forces* the caller to pass it by name — positional passing is not allowed.
+- Marked by placing an asterisk **`*`** in the parameter list; everything **after** the `*` must be passed as keyword.
+
+## Built-in Example: `print()`
+- `sep` in `print()` is keyword-only.
+
+```python
+print("Hello", "World", sep="-")
+# Hello-World   (correct, keyword used)
+
+print("Hello", "World", "-")
+# Hello World -   (wrong result — "-" treated as another value to print,
+#                  not as the separator)
+```
+
+## User-Defined Keyword-Only Argument
+- Put `*` **before** the argument(s) that must be keyword-only.
+
+```python
+def intr(amt, *, rate):
+    val = amt * rate / 100
+    return val
+
+interest = intr(1000, rate=10)   # OK — rate passed by keyword
+print(interest)                   # 100.0
+```
+
+## Error Without Keyword
+```python
+interest = intr(1000, 10)   # rate passed positionally -> not allowed
+```
+```
+TypeError: intr() takes 1 positional argument but 2 were given
+```
+- Everything before `*` (here, `amt`) can still be positional.
+- Everything after `*` (here, `rate`) **must** be named explicitly.
+
+## One-Line Takeaways
+- `*` in the parameter list marks the start of keyword-only arguments.
+- Args after `*` → must always be called by name.
+- Args before `*` → can be positional or keyword, as usual.
+- Calling a keyword-only arg positionally → `TypeError`.
