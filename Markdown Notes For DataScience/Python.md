@@ -1768,3 +1768,85 @@ City: Hyderabad State: Telangana
 | `sep=` | Custom separator between printed items |
 | `end=` | Custom ending character (default is newline) |
 
+# Python If-Elif-Else Example
+
+```python
+x = 10
+
+if x > 10:        # runs if condition is true
+    print("Greater")
+elif x == 10:     # checked if first condition fails
+    print("Equal")
+else:             # runs if all above fail
+    print("Smaller")
+
+
+# Python `match-case` — Quick Revision Notes
+
+## What is it?
+- Introduced in **Python 3.10**.
+- Compares a value against several patterns (`case` blocks) and runs the **first match**.
+- Similar to `switch-case` (C/C++/Java) but closer to pattern matching in **Rust/Haskell**.
+
+## Basic Syntax
+```python
+match variable_name:
+    case 'pattern1': statement1
+    case 'pattern2': statement2
+    case _: default_statement   # wildcard, runs if nothing else matches
+```
+
+## 1. Simple Matching
+```python
+def weekday(n):
+    match n:
+        case 0: return "Monday"
+        case 1: return "Tuesday"
+        case _: return "Invalid day number"
+```
+- `case _` = **wildcard**, acts as the "else" / default.
+
+## 2. Combining Cases (`|` = OR)
+```python
+def access(user):
+    match user:
+        case "admin" | "manager": return "Full access"
+        case "Guest": return "Limited access"
+        case _: return "No access"
+```
+- Use `|` when multiple values need the **same result**.
+
+## 3. Matching Lists (with `*` for variable items)
+```python
+def greeting(details):
+    match details:
+        case [time, name]:
+            return f'Good {time} {name}!'
+        case [time, *names]:          # * captures remaining items
+            for name in names:
+                print(f'Good {time} {name}!')
+```
+- `[time, name]` → matches exactly 2 items.
+- `[time, *names]` → matches 2+ items; extra ones go into `names` as a list.
+
+## 4. Conditional Matching (`if` inside `case`)
+```python
+def intr(details):
+    match details:
+        case [amt, duration] if amt < 10000:
+            return amt*10*duration/100
+        case [amt, duration] if amt >= 10000:
+            return amt*15*duration/100
+```
+- Add an `if` guard after the pattern for extra conditions.
+
+## Key Points to Remember
+| Feature | Symbol | Purpose |
+|---|---|---|
+| Wildcard | `_` | Default/catch-all case |
+| OR combine | `\|` | Multiple values → same action |
+| Unpack list | `*name` | Capture remaining elements |
+| Guard condition | `if` | Extra condition on a pattern |
+
+**One-line summary:** `match-case` = smarter `switch` that can also unpack sequences and add conditions.
+
