@@ -49,6 +49,8 @@
 1. **Translator** checks syntax → generates intermediate **byte code**
 2. **Python Virtual Machine (PVM)** converts byte code → native binary → executes it
 
+![Alt text](/images/Python_Intr.png)
+
 ## Two Modes of Execution
 
 | Mode | Description |
@@ -2407,3 +2409,84 @@ TypeError: intr() takes 1 positional argument but 2 were given
 - Args after `*` → must always be called by name.
 - Args before `*` → can be positional or keyword, as usual.
 - Calling a keyword-only arg positionally → `TypeError`.
+
+# Python Positional Arguments — Quick Revision
+
+## What
+- Variables listed in parentheses when **defining** a function = **formal arguments**, also called **positional arguments**.
+- A function can be defined with any number of formal arguments.
+
+## Rules While Calling
+- All arguments are **required** (unless defaults are used).
+- The **number** of actual arguments must equal the number of formal arguments.
+- Values are picked up **in order of definition** (position matters).
+- The **type** of actual argument must be compatible with how it's used inside the function.
+- Formal and actual argument **names need not match**.
+
+## Example 1 — Basic Usage
+```python
+def add(x, y):
+    z = x + y
+    print("x={} y={} x+y={}".format(x, y, z))
+
+a = 10
+b = 20
+add(a, b)
+```
+```
+x=10 y=20 x+y=30
+```
+- `a` → `x` (10), `b` → `y` (20) — matched by **position**, not name.
+
+## Example 2 — Too Few Arguments
+```python
+def add(x, y):
+    z = x + y
+    print(z)
+
+a = 10
+add(a)
+```
+```
+TypeError: add() missing 1 required positional argument: 'y'
+```
+
+## Example 3 — Too Many Arguments
+```python
+def add(x, y):
+    z = x + y
+    print("x={} y={} x+y={}".format(x, y, z))
+
+add(10, 20, 30)
+```
+```
+TypeError: add() takes 2 positional arguments but 3 were given
+```
+
+## Example 4 — Type Mismatch
+```python
+def add(x, y):
+    z = x + y
+    print(z)
+
+a = "Hello"
+b = 20
+add(a, b)
+```
+```
+TypeError: can only concatenate str (not "int") to str
+```
+
+## Positional vs Keyword Arguments
+
+| Positional Argument | Keyword Argument |
+|---|---|
+| Only the **position** (order) is used to pass data | Passed in `name=value` form |
+| Order **must match** function declaration | Order **can be changed** |
+| Syntax: `function(param1, param2, ...)` | Syntax: `function(param1=value1, ...)` |
+
+## One-Line Takeaways
+- Positional args → matched strictly by **order**, not name.
+- Count mismatch → `TypeError: missing/too many positional arguments`.
+- Type mismatch → runtime `TypeError` depending on the operation.
+- Keyword args trade strict ordering for explicit naming.
