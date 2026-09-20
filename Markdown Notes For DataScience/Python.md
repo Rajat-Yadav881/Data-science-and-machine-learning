@@ -2490,3 +2490,593 @@ TypeError: can only concatenate str (not "int") to str
 - Count mismatch → `TypeError: missing/too many positional arguments`.
 - Type mismatch → runtime `TypeError` depending on the operation.
 - Keyword args trade strict ordering for explicit naming.
+
+# Positional-Only Arguments — Revision Notes
+
+## What They Are
+- Arguments that **cannot** be passed using keyword syntax — only by position.
+- Marked using a forward slash `/` in the function definition.
+- All parameters **before** `/` are positional-only.
+
+## Syntax
+```python
+def func(arg1, arg2, /):
+    ...
+```
+
+## Key Example — Python's `input()`
+```python
+input(prompt="")
+```
+- `prompt` looks like a keyword, but it's positional-only.
+- Calling `input(prompt="Enter name")` → **TypeError**.
+
+## Basic Example
+```python
+def intr(amt, rate, /):
+    val = amt * rate / 100
+    return val
+
+print(intr(316200, 4))   # ✅ Works → 12648.0
+print(intr(amt=1000, rate=10))  # ❌ TypeError
+```
+
+**Error if keywords used:**
+```
+TypeError: intr() got some positional-only arguments passed as keyword arguments: 'amt, rate'
+```
+
+## Mixed Argument Types
+```python
+def myfunction(x, /, y, *, z):
+    print(x, y, z)
+
+myfunction(10, y=20, z=30)   # ✅
+myfunction(10, 20, z=30)     # ✅
+```
+
+| Symbol | Meaning |
+|--------|---------|
+| Before `/` | Positional-only |
+| Between `/` and `*` | Normal (positional or keyword) |
+| After `*` | Keyword-only |
+
+## Quick Recall Points
+- `/` → marks end of positional-only section.
+- `*` → marks start of keyword-only section.
+- Both can be combined in one function signature.
+- Useful when argument names may change later without breaking calling code, or to enforce clean, unambiguous calls (like built-ins do).
+
+# Arbitrary Arguments — Revision Notes (*args, **kwargs)
+
+## What They Are
+- Used when a function must accept a **variable number of arguments**.
+- `*args` → arbitrary **positional** arguments (collected as a **tuple**).
+- `**kwargs` → arbitrary **keyword** arguments (collected as a **dictionary**).
+
+## 1. Arbitrary Positional Arguments (`*args`)
+```python
+def add(*args):
+    s = 0
+    for x in args:
+        s = s + x
+    return s
+
+print(add(10,20,30,40))  # 100
+print(add(1,2,3))        # 6
+```
+- `args` becomes a **tuple** of all passed values.
+
+## 2. Required Argument + `*args`
+```python
+def avg(first, *rest):
+    second = max(rest)
+    return (first + second) / 2
+
+print(avg(40,30,50,25))  # 45.0
+```
+- `first` is mandatory; remaining values go into `rest` (tuple).
+
+## 3. Arbitrary Keyword Arguments (`**kwargs`)
+```python
+def addr(**kwargs):
+    for k, v in kwargs.items():
+        print("{}:{}".format(k, v))
+
+addr(Name="John", City="Mumbai")
+addr(Name="Raam", City="Mumbai", ph_no="9123134567", PIN="400001")
+```
+- `kwargs` becomes a **dictionary** of key:value pairs.
+- Traverse with `.items()`.
+
+## 4. Mixed: Required + `**kwargs`
+```python
+def percent(math, sci, **optional):
+    s = math + sci
+    for k, v in optional.items():
+        s = s + v
+    return s / (len(optional) + 2)
+
+result = percent(math=80, sci=75, Eng=70, Hist=65, Geo=72)
+print("percentage:", result)  # 72.4
+```
+
+## Argument Order Rule (Important for Exams)
+```
+def func(pos1, pos2, *args, kw1, kw2, **kwargs):
+```
+Order must be:
+1. Normal positional/keyword arguments
+2. `*args` (arbitrary positional)
+3. Keyword-only arguments
+4. `**kwargs` (arbitrary keyword) — **always last**
+
+## Quick Recall Points
+| Symbol | Collects As | Use Case |
+|--------|------------|----------|
+| `*args` | Tuple | Unknown number of positional values |
+| `**kwargs` | Dictionary | Unknown number of named values |
+| Required args | — | Must come before `*args`/`**kwargs` |
+
+- `*args` and `**kwargs` are just conventional names — any identifier works (e.g., `*nums`, `**info`), but `args`/`kwargs` is the standard convention.
+- `**kwargs` must always be the **last** parameter in the definition.
+
+# Variable Scope — Revision Notes
+
+## What Is Scope?
+- The **region** where a variable is accessible.
+- Depends on **where** the variable is defined.
+- Three types: **Local**, **Global**, **Nonlocal**.
+
+## 1. Local Variables
+- Defined **inside** a function/block.
+- Accessible only within that function.
+- Different functions can have local variables with the **same name**.
+
+```python
+def myfunction():
+    a = 10
+    b = 20
+    return a + b
+
+print(myfunction())
+```
+```
+30
+```
+
+## 2. Global Variables
+- Defined **outside** any function.
+- Accessible from **anywhere** in the program (inside and outside functions).
+
+```python
+name = 'TutorialsPoint'
+marks = 50
+
+def myfunction():
+    print("name:", name)
+    print("marks:", marks)
+
+myfunction()
+```
+
+## 3. Nonlocal Variables
+- Used in **nested functions**.
+- `nonlocal` keyword lets an inner function **modify** a variable from its enclosing (outer) function.
+
+```python
+def yourfunction():
+    a = 5
+    b = 6
+    def myfunction():
+        nonlocal a
+        nonlocal b
+        a = 10
+        b = 20
+        return a + b
+    print(myfunction())
+
+yourfunction()   # 30
+```
+
+## Namespaces
+| Namespace | Contains | Lifetime |
+|-----------|----------|----------|
+| Built-in | Built-in functions/exceptions | Entire interpreter session |
+| Global | Names in main program | While program runs |
+| Local | Names inside a function | While function runs |
+
+- Namespaces are **nested** (Local → Global → Built-in).
+- A variable in an inner namespace **cannot** be accessed from an outer one.
+
+## `globals()` and `locals()`
+- `globals()` → dictionary of the **global** namespace.
+- `locals()` → dictionary of the **current local** namespace.
+- Access values: `globals()['name']` or `locals().get('a')`.
+
+```python
+def myfunction():
+    a = 10
+    b = 20
+    c = a + b
+    print(locals())   # {'a': 10, 'b': 20, 'c': 30}
+myfunction()
+```
+
+## Namespace Conflicts (Important!)
+
+**Rule: Local takes priority over global (inside the function).**
+```python
+marks = 50
+def myfunction():
+    marks = 70   # local, shadows global
+    print(marks)
+myfunction()      # 70
+print(marks)      # 50
+```
+
+**Modifying a global var without `global` keyword → Error**
+```python
+marks = 50
+def myfunction():
+    marks = marks + 20   # UnboundLocalError!
+```
+> Python treats `marks` as local (because of assignment) *before* it's used → error.
+
+**Correct ways to modify a global variable inside a function:**
+```python
+var1 = 50
+var2 = 60
+def myfunction():
+    globals()['var1'] = globals()['var1'] + 10   # method 1
+    global var2                                   # method 2
+    var2 = var2 + 20
+
+myfunction()
+print(var1, var2)   # 60 80
+```
+
+**Accessing a local variable outside its function → NameError**
+```python
+def myfunction(x, y):
+    total = x + y
+    return total
+
+myfunction(50, 60)
+print(total)   # NameError: name 'total' is not defined
+```
+
+## Quick Recall Points
+- Local → inside function only.
+- Global → whole program.
+- Nonlocal → inner function accessing/modifying outer (enclosing) function's variable.
+- Local variable **shadows** global variable of the same name inside a function.
+- Assigning to a name inside a function makes it **local by default** — use `global`/`nonlocal` to override.
+- `globals()` / `locals()` return **dictionaries** of current namespace symbols.
+
+# Function Annotations — Revision Notes
+
+## What Are Annotations?
+- Add **explanatory metadata** to function arguments and return type.
+- **Not enforced** by the Python interpreter — ignored at runtime.
+- Mainly help IDEs, documentation, and static type checkers (e.g., `mypy`).
+- Introduced via **PEP 3107**.
+- Better than docstrings for staying in sync when function signature changes.
+- Syntax: `argument: annotation` (colon after argument name).
+
+## 1. Basic Annotation (Data Type)
+```python
+def myfunction(a: int, b: int):
+    c = a + b
+    return c
+
+print(myfunction(10, 20))          # 30
+print(myfunction("Hello ", "Python"))  # Hello Python
+```
+> Python is **dynamically typed** — annotations don't enforce type checking. Wrong types still run fine.
+
+## 2. Annotation With Return Type
+- Use `->` after the parentheses, before the colon.
+```python
+def myfunction(a: int, b: int) -> int:
+    c = a + b
+    return c
+
+print(myfunction(56, 88))              # 144
+print(myfunction.__annotations__)
+# {'a': <class 'int'>, 'b': <class 'int'>, 'return': <class 'int'>}
+```
+
+## 3. Annotation With Expression (Not Just Data Types)
+- Any valid Python expression can be an annotation (e.g., a string description).
+```python
+def total(x: 'marks in Physics', y: 'marks in chemistry'):
+    return x + y
+
+print(total(86, 88))            # 174
+print(total.__annotations__)
+# {'x': 'marks in Physics', 'y': 'marks in chemistry'}
+```
+
+## 4. Annotation With Default Arguments
+- Format: `arg: annotation = default_value`
+- Default arguments must still come **after** required arguments.
+```python
+def myfunction(a: "physics", b: "Maths" = 20) -> int:
+    c = a + b
+    return c
+
+print(myfunction(10))   # 30
+print(myfunction.__annotations__)
+# {'a': 'physics', 'b': 'Maths', 'return': <class 'int'>}
+```
+
+## 5. Annotations With `*args` and `**kwargs`
+```python
+def myfunction(*args: "arbitrary args", **kwargs: "arbitrary keyword args") -> int:
+    pass
+
+print(myfunction.__annotations__)
+# {'args': 'arbitrary args', 'kwargs': 'arbitrary keyword args', 'return': <class 'int'>}
+```
+
+## 6. Multiple Annotations per Argument (Using a Dict)
+- Pass a `dict(...)` as the annotation to attach multiple metadata fields.
+```python
+def division(num: dict(type=float, msg='numerator'),
+             den: dict(type=float, msg='denominator')) -> float:
+    return num / den
+
+print(division.__annotations__)
+# {'num': {'type': <class 'float'>, 'msg': 'numerator'},
+#  'den': {'type': <class 'float'>, 'msg': 'denominator'},
+#  'return': <class 'float'>}
+```
+
+## The `__annotations__` Attribute
+- Every function is an **object**; `__annotations__` is one of its built-in attributes (check with `dir(function_name)`).
+- It's a **dictionary**: keys = argument names (+ `'return'`), values = their annotations.
+
+## Quick Recall Points
+- Annotation syntax: `arg: expr`, return syntax: `-> expr`.
+- **Never enforced at runtime** — purely metadata/documentation.
+- Can be a type, a string, or even a `dict()` for multiple metadata fields.
+- Accessible via `function.__annotations__` (a dictionary).
+- Works with normal args, default args, `*args`, and `**kwargs`.
+
+# Python Modules — Quick Notes
+
+## What is a Module?
+A file (`.py`) containing functions, classes, variables — reusable in other programs via `import`.
+
+```python
+import math
+print(math.sqrt(100))   # 10.0
+```
+
+## Types of Modules
+- **Built-in** → come with Python (e.g., `os`, `math`, `re`, `random`, `sys`, `json`, `datetime`, `itertools`).
+- **User-defined** → any `.py` file you create yourself.
+
+## Creating & Using Your Own Module
+**mymodule.py**
+```python
+def SayHello(name):
+    print(f"Hi {name}!")
+```
+**Use it:**
+```python
+import mymodule
+mymodule.SayHello("Harish")   # Hi Harish!
+```
+
+## Import Variations
+| Syntax | Meaning |
+|---|---|
+| `import mymodule` | Import whole module → call as `mymodule.func()` |
+| `from mymodule import sum, average` | Import specific functions → call directly as `sum()` |
+| `from mymodule import *` | Import everything (avoid — messy namespace) |
+| `import mymodule as x` | Import with alias → call as `x.func()` |
+
+```python
+from mymodule import sum, average
+print(sum(10,20))       # 30
+
+import mymodule as x
+print(x.power(10,2))    # 100
+```
+
+## Module Search Order
+1. Current directory
+2. `PYTHONPATH` directories
+3. Default installation path
+(All stored in `sys.path`)
+
+## Global vs Local Inside Functions
+- Assigning a variable inside a function → Python treats it as **local** by default.
+- To modify a **global** variable inside a function, use `global`.
+
+```python
+Money = 2000
+def AddMoney():
+    global Money
+    Money += 1
+AddMoney()
+print(Money)   # 2001
+```
+
+## Module Attributes
+| Attribute | Returns |
+|---|---|
+| `__file__` | File path of module |
+| `__doc__` | Docstring |
+| `__name__` | Module name (`'__main__'` if run directly) |
+| `__dict__` | Entire namespace |
+| `__package__` | Package name |
+
+## The `__name__` Trick
+- Run directly → `__name__ == '__main__'`
+- Imported elsewhere → `__name__ == 'module_name'`
+
+**Use it to stop code from auto-running on import:**
+```python
+def sum(x,y):
+    return x+y
+
+if __name__ == "__main__":
+    print(sum(10,20))   # runs only when file is executed directly
+```
+
+## `dir()` Function
+Lists all names (functions/variables) defined in a module.
+```python
+import math
+print(dir(math))   # ['acos','ceil','pi','sqrt', ...]
+```
+
+## Reloading a Module
+Changes to a module file don't auto-refresh in an active session — use:
+```python
+import imp
+imp.reload(test)
+```
+
+## Packages
+A **package** = folder of modules + a special `__init__.py` file.
+
+```
+Phone/
+ ├── __init__.py
+ ├── Pots.py   → def Pots()
+ ├── Isdn.py   → def Isdn()
+ └── G3.py     → def G3()
+```
+**__init__.py**
+```python
+from Pots import Pots
+from Isdn import Isdn
+from G3 import G3
+```
+**Usage:**
+```python
+import Phone
+Phone.Pots()
+```
+
+## One-Line Summary Table
+| Term | Meaning |
+|---|---|
+| Module | Single `.py` file |
+| Package | Folder of modules + `__init__.py` |
+| `import` | Loads a module |
+| `from...import` | Loads specific items |
+| `__name__` | Tells if script is run directly or imported |
+| `dir()` | Lists module contents |
+
+# Packing & Unpacking — Quick Notes
+
+## What Are They?
+- **Packing** → combine multiple values into one variable (tuple/dict).
+- **Unpacking** → break a collection back into individual values.
+- Symbols: `*` (positional), `**` (keyword).
+
+```python
+def pack_example(*args):
+    print(args)
+pack_example(1, 2, 3)      # (1, 2, 3)
+
+values = [1, 2, 3]
+def unpack_example(a, b, c):
+    print(a, b, c)
+unpack_example(*values)    # 1 2 3
+```
+
+## Packing/Unpacking Tuples
+```python
+my_tuple = (1, 2, 3)   # packing
+a, b, c = my_tuple     # unpacking
+```
+
+**Partial unpacking with `*`** (extra values go into a list):
+```python
+tup1 = (10,20,30,40,50,60)
+x, *y, z = tup1
+# x: 10  y: [20,30,40,50]  z: 60
+
+*x, y, z = tup1
+# x: [10,20,30,40]  y: 50  z: 60
+```
+
+## Packing Arguments (inside function definition)
+| Symbol | Packs Into |
+|---|---|
+| `*args` | Tuple |
+| `**kwargs` | Dictionary |
+
+```python
+def pack_args(*args):
+    print(args)
+pack_args(1,2,'a')   # (1, 2, 'a')
+
+def pack_kwargs(**kwargs):
+    print(kwargs)
+pack_kwargs(name="Alice", age=30)
+# {'name': 'Alice', 'age': 30}
+```
+
+## Unpacking Arguments (inside function call)
+| Symbol | Unpacks |
+|---|---|
+| `*` | List/tuple → positional args |
+| `**` | Dictionary → keyword args |
+
+```python
+def unpack_args(a, b, c):
+    print(a, b, c)
+values = [1,2,3]
+unpack_args(*values)     # 1 2 3
+
+def unpack_kwargs(name, age, city):
+    print(name, age, city)
+info = {"name":"Farhan","age":25,"city":"LA"}
+unpack_kwargs(**info)    # Farhan 25 LA
+```
+
+## Real-World Example (Shopping Cart)
+```python
+def calculate_total(*items):
+    return sum(items)
+
+def print_invoice(customer_name, **details):
+    print(f"Invoice for {customer_name}")
+    for k, v in details.items():
+        print(f"{k}: {v}")
+
+order_items = [250, 100, 75]
+total = calculate_total(*order_items)     # 425
+
+order_details = {"Product":"Laptop","Qty":1,"Price":total}
+print_invoice("Farhan", **order_details)
+```
+
+## Packing vs Unpacking — Comparison
+| Feature | Packing | Unpacking |
+|---|---|---|
+| Definition | Combines multiple args into one (tuple/dict) | Breaks one collection into multiple args |
+| Purpose | Accept variable number of arguments | Pass a collection dynamically as separate args |
+| Symbol | `*args`, `**kwargs` (in function def) | `*list`, `**dict` (in function call) |
+| Direction | Many → One | One → Many |
+
+## Golden Rule
+When using both in a function definition:
+```python
+def func(*args, **kwargs):
+```
+👉 `*args` must come **before** `**kwargs`.
+
+## Quick Recall Points
+- `*` → tuple / positional
+- `**` → dict / keyword
+- Packing = collecting, Unpacking = spreading out
+- Order in definition: normal args → `*args` → `**kwargs`
+
