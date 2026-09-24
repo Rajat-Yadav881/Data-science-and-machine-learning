@@ -3080,3 +3080,516 @@ def func(*args, **kwargs):
 - Packing = collecting, Unpacking = spreading out
 - Order in definition: normal args → `*args` → `**kwargs`
 
+# String Slicing — Quick Notes
+
+## String Indexing
+- String = ordered sequence of characters, index starts at **0**.
+- `var[i]` → gets character at index `i`. Out-of-range → `IndexError`.
+
+```python
+var = "HELLO PYTHON"
+print(var[0])   # H
+print(var[7])   # Y
+```
+
+## Negative Indexing
+- Last character = `-1`, counts backward from the end.
+
+```python
+print(var[-1])   # N
+print(var[-5])   # Y
+```
+
+## Strings Are Immutable
+```python
+var[7] = "y"   # TypeError: 'str' object does not support item assignment
+```
+
+## Slicing Syntax
+```python
+var[x:y]   # chars from index x to y-1
+```
+
+```python
+var = "HELLO PYTHON"
+print(var[3:8])     # LO PY
+print(var[-9:-4])   # LO PY   (negative works too)
+```
+
+## Default Index Values
+| Slice | Meaning | Result |
+|---|---|---|
+| `var[:5]` | start defaults to 0 | `HELLO` |
+| `var[6:]` | end defaults to last index | `PYTHON` |
+| `var[:]` | full string | `HELLO PYTHON` |
+
+## Invalid Range → No Error, Just Empty String
+```python
+print(var[7:0])   # ''  (left index > right index)
+```
+
+## Slicing Returns a New String
+```python
+print(var[:6][:2])   # HE  → can chain slicing
+```
+
+## Quick Recall
+- `[start:end]` → excludes `end` index.
+- Negative index → counts from right (`-1` = last char).
+- Omit start → 0, omit end → last index.
+- Slicing never errors — wrong range just gives `''`.
+- Strings are **immutable** — slicing/indexing only *reads*, never modifies.
+
+# String Modification — Quick Notes
+
+## Key Idea
+- Strings in Python are **immutable** → can't change characters in place.
+- "Modifying" a string = creating a **new** string.
+
+## Workarounds to "Modify" a String
+
+### 1. Convert String → List → String
+- Cast to list, edit with `insert()`/`append()`/`remove()`, then `''.join()` back.
+
+```python
+s1 = "WORD"
+l1 = list(s1)          # ['W','O','R','D']
+l1.insert(3, "L")       # ['W','O','R','L','D']
+s1 = ''.join(l1)
+print(s1)               # WORLD
+```
+
+### 2. Using `array` Module
+- Build a Unicode array from the string, modify it, convert back with `.tounicode()`.
+
+```python
+import array as ar
+
+s1 = "WORD"
+sar = ar.array('u', s1)
+sar.insert(3, "L")
+s1 = sar.tounicode()
+print(s1)               # WORLD
+```
+
+### 3. Using `io.StringIO`
+- Treat string as an in-memory file → `seek()` to position, `write()` to overwrite, `getvalue()` to retrieve.
+
+```python
+import io
+
+s1 = "WORD"
+sio = io.StringIO(s1)
+sio.seek(3)
+sio.write("LD")
+s1 = sio.getvalue()
+print(s1)                # WORLD
+```
+
+## Quick Recall
+| Method | How it Works |
+|---|---|
+| List conversion | `list(s)` → edit → `''.join()` |
+| `array` module | `ar.array('u', s)` → edit → `.tounicode()` |
+| `io.StringIO` | Treat string like a file → `seek()` + `write()` → `getvalue()` |
+
+👉 All three **don't truly modify** the original string — they generate a **new** string object.
+
+# String Concatenation — Quick Notes
+
+## What Is It?
+Joining two or more strings into one new string.
+
+## 1. Using `+` Operator
+```python
+str1 = "Hello"
+str2 = "World"
+str3 = str1 + str2
+print(str3)   # HelloWorld
+```
+
+## 2. Concatenate With Space
+- Insert a third " " string in between.
+```python
+str3 = str1 + " " + str2
+print(str3)   # Hello World
+```
+
+## 3. Using `*` Operator (Repetition)
+- `*` repeats a string `n` times (one operand must be int).
+```python
+newString = "Hello" * 3
+print(newString)   # HelloHelloHello
+```
+
+## 4. Using `+` and `*` Together
+- `*` has **higher precedence** than `+`.
+```python
+str3 = str1 + str2 * 3
+print(str3)   # HelloWorldWorldWorld  (World×3, then + Hello)
+
+str4 = (str1 + str2) * 3
+print(str4)   # HelloWorldHelloWorldHelloWorld (concat first, then ×3)
+```
+
+## Quick Recall
+| Operator | Role | Example | Result |
+|---|---|---|---|
+| `+` | Concatenation | `"Hi"+"Bye"` | `HiBye` |
+| `*` | Repetition | `"Hi"*3` | `HiHiHi` |
+| `+` & `*` together | `*` runs first | `a+b*3` | b repeated, then joined to a |
+| Parentheses | Force order | `(a+b)*3` | (a+b) repeated 3 times |
+
+👉 Only `+` and `*` work with strings — no other arithmetic operators (`-`, `/`, etc.) are valid.
+
+# String Formatting — Quick Notes
+
+## Why Needed?
+- `+` operator can't concatenate strings with non-string values (like numbers).
+- String formatting inserts values into a string dynamically.
+
+## 4 Ways to Format Strings
+
+### 1. `%` Operator (old style)
+```python
+name = "Tutorialspoint"
+print("Welcome to %s!" % name)
+# Welcome to Tutorialspoint!
+```
+- `%s` → placeholder for string.
+
+### 2. `format()` Method
+```python
+str = "Welcome to {}"
+print(str.format("Tutorialspoint"))
+# Welcome to Tutorialspoint
+```
+- `{}` → placeholder, filled by `.format()` arguments.
+
+### 3. f-string (modern, most used)
+```python
+item1_price = 2500
+item2_price = 300
+total = f'Total: {item1_price + item2_price}'
+print(total)
+# Total: 2800
+```
+- Prefix string with `f`.
+- `{}` can hold variables, expressions, even function calls.
+
+### 4. `Template` Class (string module)
+```python
+from string import Template
+
+str = "Hello and Welcome to $name !"
+templateObj = Template(str)
+new_str = templateObj.substitute(name="Tutorialspoint")
+print(new_str)
+# Hello and Welcome to Tutorialspoint !
+```
+- Placeholder = `$identifier`.
+- Fill values using `.substitute()`.
+
+## Quick Recall Table
+| Method | Placeholder | Syntax |
+|---|---|---|
+| `%` operator | `%s`, `%d` etc. | `"text %s" % var` |
+| `format()` | `{}` | `"text {}".format(var)` |
+| f-string | `{}` | `f"text {var}"` |
+| `Template` | `$name` | `Template("text $name").substitute(name=var)` |
+
+👉 **f-strings** are the most preferred in modern Python — concise and support expressions directly.
+
+# Escape Characters — Quick Notes
+
+## What Is an Escape Character?
+- A character preceded by `\` that has a **special meaning** (not literal).
+- e.g., `\n` → newline, `\t` → tab.
+
+## Raw Strings (`r` / `R` prefix)
+- A **raw string** ignores escape sequences — treats `\` literally.
+
+```python
+normal = "Hello\nWorld"
+print(normal)
+# Hello
+# World
+
+raw = r"Hello\nWorld"
+print(raw)
+# Hello\nWorld   (no newline — printed as-is)
+```
+
+## Common Escape Sequences Table
+| Sequence | Meaning |
+|---|---|
+| `\\` | Backslash `\` |
+| `\'` | Single quote `'` |
+| `\"` | Double quote `"` |
+| `\n` | Newline |
+| `\t` | Horizontal tab |
+| `\r` | Carriage return |
+| `\b` | Backspace |
+| `\f` | Formfeed |
+| `\a` | ASCII Bell |
+| `\v` | Vertical tab |
+| `\ooo` | Char with octal value |
+| `\xhh` | Char with hex value |
+| `\<newline>` | Backslash+newline ignored (line continuation) |
+
+## Quick Examples
+```python
+print('Hello \'Python\'')     # Hello 'Python'
+print("Hello \"Python\"")     # Hello "Python"
+print('Hel\blo')              # Helo   (\b removes one char - backspace)
+print('Hello\nPython')        # Hello (newline) Python
+print('Hello\tPython')        # Hello    Python (tab)
+print("hello\fworld")         # hello (formfeed) world
+
+print("\101")   # A   (octal for 'A')
+print("\x41")   # A   (hex for 'A')
+```
+
+## Quick Recall
+- `\` + char → escape sequence (special meaning).
+- `r"..."` → raw string → disables escape sequences.
+- `\n`, `\t` → most commonly used (newline, tab).
+- `\ooo` → octal char code, `\xhh` → hex char code.
+- Backslash at end of line (`\` + Enter) → line continuation, ignored in output.
+
+# Python Lists — Quick Notes
+
+## What Is a List?
+- Ordered collection, items in `[ ]`, comma-separated.
+- Items **can be of different data types** (unlike arrays in C/C++/Java).
+- **Mutable** — can be changed after creation.
+- Index starts at **0**.
+
+```python
+list1 = ["Rohan", "Physics", 21, 69.75]
+```
+
+## Accessing Values
+```python
+list1 = ['physics', 'chemistry', 1997, 2000]
+list2 = [1, 2, 3, 4, 5, 6, 7]
+
+print(list1[0])      # physics
+print(list2[1:5])    # [2, 3, 4, 5]
+```
+
+## Updating Lists
+```python
+list = ['physics', 'chemistry', 1997, 2000]
+list[2] = 2001
+print(list[2])   # 2001
+```
+
+## Deleting Elements
+```python
+list1 = ['physics', 'chemistry', 1997, 2000]
+del list1[2]
+print(list1)   # ['physics', 'chemistry', 2000]
+```
+- `del` → remove by index.
+- `remove()` → remove by value (when index unknown).
+
+## List Operations
+| Expression | Result | Meaning |
+|---|---|---|
+| `[1,2,3] + [4,5,6]` | `[1,2,3,4,5,6]` | Concatenation |
+| `['Hi!'] * 4` | `['Hi!','Hi!','Hi!','Hi!']` | Repetition |
+| `3 in [1,2,3]` | `True` | Membership |
+
+## Indexing & Slicing
+```python
+L = ['spam', 'Spam', 'SPAM!']
+L[2]     # SPAM!   (0-based index)
+L[-2]    # Spam    (negative → from right)
+L[1:]    # ['Spam', 'SPAM!']
+```
+
+## Common List Methods
+| Method | Purpose |
+|---|---|
+| `append(obj)` | Add item at end |
+| `insert(index, obj)` | Insert at position |
+| `extend(seq)` | Add another list's items |
+| `remove(obj)` | Remove by value |
+| `pop(index)` | Remove & return item (default: last) |
+| `index(obj)` | First index of obj |
+| `count(obj)` | Count occurrences |
+| `sort()` | Sort in place |
+| `reverse()` | Reverse in place |
+| `copy()` | Copy the list |
+| `clear()` | Empty the list |
+
+## Built-in Functions for Lists
+| Function | Purpose |
+|---|---|
+| `len(list)` | Length of list |
+| `max(list)` | Max value |
+| `min(list)` | Min value |
+| `list(seq)` | Convert tuple/sequence → list |
+| `cmp(list1, list2)` | Compare two lists (Python 2 only) |
+
+## Quick Recall
+- Lists = mutable, ordered, mixed data types.
+- `+` → concatenate, `*` → repeat.
+- Negative index → count from right.
+- `del` (by index) vs `remove()` (by value).
+
+# Change List Items — Quick Notes
+
+## Key Idea
+- Lists are **mutable** → can modify contents in place.
+
+## 1. Change a Single Item
+```python
+list1[i] = newvalue
+```
+```python
+list3 = [1, 2, 3, 4, 5]
+list3[2] = 10
+print(list3)   # [1, 2, 10, 4, 5]
+```
+
+## 2. Change Consecutive Items (Same Count)
+```python
+list1 = ["a", "b", "c", "d"]
+list2 = ['Y', 'Z']
+list1[1:3] = list2
+print(list1)   # ['a', 'Y', 'Z', 'd']
+```
+- Slice `[1:3]` (2 items) replaced by 2 new items → same length.
+
+## 3. Replace With MORE Items → List Grows
+```python
+list1 = ["a", "b", "c", "d"]
+list2 = ['X', 'Y', 'Z']
+list1[1:3] = list2
+print(list1)   # ['a', 'X', 'Y', 'Z', 'd']
+```
+- Slice (2 items) replaced by 3 items → extra item gets **inserted**.
+
+## 4. Replace With FEWER Items → List Shrinks
+```python
+list1 = ["a", "b", "c", "d"]
+list2 = ['Z']
+list1[1:3] = list2
+print(list1)   # ['a', 'Z', 'd']
+```
+- Slice (2 items) replaced by 1 item → extra original item **removed**.
+
+## Quick Recall
+| Replacement Size | Effect |
+|---|---|
+| Same size | Direct 1-to-1 replace |
+| More items | List **grows** (extra inserted) |
+| Fewer items | List **shrinks** (extra removed) |
+
+👉 Slice assignment (`list[i:j] = new_list`) can **resize** the list — unlike single-index assignment.
+
+# Removing List Items — Micro Notes
+
+| Method | Removes | Returns Value? |
+|---|---|---|
+| `remove(val)` | First occurrence of `val` | No |
+| `pop(index)` | Last item, or item at `index` | Yes |
+| `clear()` | All items | No |
+| `del list[i]` | Item at index `i` | No |
+| `del list[i:j]` | Range of items | No |
+
+```python
+list1 = ["Rohan", "Physics", 21, 69.75]
+list1.remove("Physics")   # ['Rohan', 21, 69.75]
+
+list2 = [25.5, True, -55, 1+2j]
+list2.pop(2)               # removes -55 → [25.5, True, (1+2j)]
+
+my_list = [1,2,3,4,5]
+my_list.clear()             # []
+
+list1 = ["a","b","c","d"]
+del list1[2]                 # ['a','b','d']
+
+list2 = [25.5, True, -55, 1+2j]
+del list2[0:2]               # [-55, (1+2j)]
+```
+
+👉 `remove()` → by **value**. `pop()`/`del` → by **index**. `clear()` → empties whole list.
+
+Python Cheat Sheet: Looping Through List Items
+1. Quick Summary & Cheat Table
+Method	Best Used For	Code Snippet	Key Characteristic
+`for` Loop	Standard iteration	`for x in lst:`	Simple, Pythonic, directly yields items.
+`while` Loop	Custom stop conditions	`while i < len(lst):`	Requires manual index management & incrementing.
+Index Range	Accessing/Modifying by position	`for i in range(len(lst)):`	Uses zero-based index to access items via `lst[i]`.
+`enumerate()`	Tracking item + index together	`for i, item in enumerate(lst):`	Returns `(index, element)` tuples automatically.
+List Comprehension	Creating new lists on the fly	`[expr for item in lst]`	Concise, inline, returns a modified list.
+---
+2. Detailed Syntax & Examples
+Method A: Direct `for` Loop (Standard)
+Iterates over elements directly without managing an index.
+```python
+lst = [25, 12, 10, -21]
+
+for num in lst:
+    print(num, end=' ')
+# Output: 25 12 10 -21
+```
+---
+Method B: `while` Loop (Manual Indexing)
+Requires explicit index initialization (`i = 0`) and manual counter updates (`i += 1`).
+```python
+lst = [1, 2, 3, 4]
+i = 0
+
+while i < len(lst):
+    print(lst[i])
+    i += 1
+# Output: 1 2 3 4
+```
+---
+Method C: Loop with `range(len())` (Index-based)
+Useful when the numeric position of elements is explicitly needed.
+```python
+lst = [25, 12, 10]
+
+for i in range(len(lst)):
+    print(f"lst[{i}]: {lst[i]}")
+# Output:
+# lst[0]: 25
+# lst[1]: 12
+# lst[2]: 10
+```
+---
+Method D: `enumerate()` Function (Best Practice for Index + Value)
+Combines position tracking with direct element access.
+```python
+fruits = ["apple", "banana", "cherry"]
+
+for index, fruit in enumerate(fruits):
+    print(index, fruit)
+# Output:
+# 0 apple
+# 1 banana
+# 2 cherry
+```
+---
+Method E: List Comprehension (Concise Transformation)
+Applies an operation to every element to generate a new list.
+Syntax: `[expression for item in iterable]`
+```python
+numbers = [1, 2, 3, 4, 5]
+squared = [num ** 2 for num in numbers]
+
+print(squared)
+# Output: [1, 4, 9, 16, 25]
+```
+---
+3. Key Memory Hooks for Exams/Interviews
+Pythonic Preference: Use `for item in list` by default. Use `enumerate()` instead of `range(len())` when you need both the index and value.
+`while` Loop Risk: Forgetting `i += 1` results in an infinite loop.
+Index Rules: Python indices are 0-indexed (start at 0 and run up to `len(list) - 1`).
+
