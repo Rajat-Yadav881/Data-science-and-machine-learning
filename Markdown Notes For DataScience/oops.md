@@ -1,0 +1,800 @@
+# Python OOP — Running Notes
+
+> This file will keep growing as more topics are added.
+
+---
+
+## 1. OOP Overview
+
+- **OOP** = Object-Oriented Programming → uses **objects** (real-world entities with state + behavior).
+- Python fully supports OOP (classes & objects).
+
+### Procedural vs OOP
+- **Procedural approach** (older, 50s-60s): program = series of instructions → broken into **functions**.
+- Problems with procedural approach:
+  - Top-down → hard to maintain
+  - Too much **global data** → memory overhead
+  - Data treated as less important than process
+  - No restriction on how data moves across functions
+
+### Objects = Attributes + Behavior
+| Concept | Meaning | Example (Student) |
+|---|---|---|
+| Attribute | Data/property | name, class, marks |
+| Behavior | Function/action | compute percentage |
+
+- **Class** = blueprint defining attributes + behavior.
+- **Object** = instance of a class.
+
+---
+
+## 2. Core OOP Principles
+1. **Class**
+2. **Object**
+3. **Encapsulation**
+4. **Inheritance**
+5. **Polymorphism**
+
+---
+
+## 3. Class & Object
+
+```python
+class Smartphone:
+    def __init__(self, device, brand):
+        self.device = device
+        self.brand = brand
+
+    def description(self):
+        return f"{self.device} of {self.brand} supports Android 14"
+
+phoneObj = Smartphone("Smartphone", "Samsung")
+print(phoneObj.description())
+# Smartphone of Samsung supports Android 14
+```
+- `__init__` → constructor, runs automatically on object creation.
+- `self` → refers to the current object.
+- Access members via **dot notation**: `obj.attribute`, `obj.method()`.
+
+---
+
+## 4. Encapsulation
+- Restricting direct access to data — data hidden, accessed via methods.
+- `__variable` (double underscore prefix) → "private" (name-mangled).
+
+```python
+class Desktop:
+    def __init__(self):
+        self.__max_price = 25000
+
+    def sell(self):
+        return f"Selling Price: {self.__max_price}"
+
+    def set_max_price(self, price):
+        if price > self.__max_price:
+            self.__max_price = price
+
+d = Desktop()
+print(d.sell())              # 25000
+d.__max_price = 35000        # doesn't actually change private var
+print(d.sell())              # still 25000
+d.set_max_price(35000)       # correct way — via setter
+print(d.sell())              # 35000
+```
+👉 Direct external assignment to `__max_price` fails silently — only the setter method can modify it (true encapsulation).
+
+---
+
+## 5. Inheritance
+- Child class reuses parent class's attributes/methods.
+- Syntax: `class Child(Parent):`
+
+```python
+class Parent:
+    parentAttr = 100
+    def __init__(self):
+        print("Calling parent constructor")
+    def parentMethod(self):
+        print("Calling parent method")
+    def setAttr(self, attr):
+        Parent.parentAttr = attr
+    def getAttr(self):
+        print("Parent attribute :", Parent.parentAttr)
+
+class Child(Parent):
+    def __init__(self):
+        print("Calling child constructor")
+    def childMethod(self):
+        print("Calling child method")
+
+c = Child()
+c.childMethod()     # own method
+c.parentMethod()    # inherited method
+c.setAttr(200)
+c.getAttr()          # Parent attribute : 200
+```
+
+**Multiple Inheritance:**
+```python
+class A: ...
+class B: ...
+class C(A, B): ...   # inherits from both A and B
+```
+
+**Checking relationships:**
+| Function | Checks |
+|---|---|
+| `issubclass(sub, sup)` | Is `sub` a subclass of `sup`? |
+| `isinstance(obj, Class)` | Is `obj` an instance of `Class` (or its subclass)? |
+
+---
+
+## 6. Polymorphism
+- "Many forms" → subclass provides its own implementation of a method already in the parent (**method overriding**).
+
+```python
+class Parent:
+    def myMethod(self):
+        print("Calling parent method")
+
+class Child(Parent):
+    def myMethod(self):
+        print("Calling child method")   # overrides parent
+
+c = Child()
+c.myMethod()   # Calling child method
+```
+
+---
+
+## 7. Dunder (Magic) Methods — Overloading
+
+| Method | Purpose | Sample Call |
+|---|---|---|
+| `__init__(self,...)` | Constructor | `obj = ClassName(args)` |
+| `__del__(self)` | Destructor | `del obj` |
+| `__repr__(self)` | Evaluable string repr | `repr(obj)` |
+| `__str__(self)` | Printable string repr | `str(obj)` |
+| `__cmp__(self, x)` | Comparison | `cmp(obj, x)` |
+
+### Operator Overloading (e.g., `+`)
+```python
+class Vector:
+    def __init__(self, a, b):
+        self.a = a
+        self.b = b
+    def __str__(self):
+        return 'Vector (%d, %d)' % (self.a, self.b)
+    def __add__(self, other):
+        return Vector(self.a + other.a, self.b + other.b)
+
+v1 = Vector(2,10)
+v2 = Vector(5,-2)
+print(v1 + v2)   # Vector (7, 8)
+```
+👉 Define `__add__` to make `+` work with custom objects.
+
+---
+
+## Quick Recall (So Far)
+- Class = blueprint, Object = instance.
+- `__init__` → constructor, `self` → current instance.
+- Encapsulation → `__var` hides data, access via methods.
+- Inheritance → `class Child(Parent)`, reuse + extend.
+- Polymorphism → override parent methods in child.
+- Dunder methods (`__str__`, `__add__`, etc.) → customize built-in behavior.
+
+---
+*(More topics to be added below as shared...)*
+
+
+# Python OOP — Running Notes
+
+> This file will keep growing as more topics are added.
+
+---
+
+## 1. OOP Overview
+
+- **OOP** = Object-Oriented Programming → uses **objects** (real-world entities with state + behavior).
+- Python fully supports OOP (classes & objects).
+
+### Procedural vs OOP
+- **Procedural approach** (older, 50s-60s): program = series of instructions → broken into **functions**.
+- Problems with procedural approach:
+  - Top-down → hard to maintain
+  - Too much **global data** → memory overhead
+  - Data treated as less important than process
+  - No restriction on how data moves across functions
+
+### Objects = Attributes + Behavior
+| Concept | Meaning | Example (Student) |
+|---|---|---|
+| Attribute | Data/property | name, class, marks |
+| Behavior | Function/action | compute percentage |
+
+- **Class** = blueprint defining attributes + behavior.
+- **Object** = instance of a class.
+
+---
+
+## 2. Core OOP Principles
+1. **Class**
+2. **Object**
+3. **Encapsulation**
+4. **Inheritance**
+5. **Polymorphism**
+
+---
+
+## 3. Class & Object
+
+```python
+class Smartphone:
+    def __init__(self, device, brand):
+        self.device = device
+        self.brand = brand
+
+    def description(self):
+        return f"{self.device} of {self.brand} supports Android 14"
+
+phoneObj = Smartphone("Smartphone", "Samsung")
+print(phoneObj.description())
+# Smartphone of Samsung supports Android 14
+```
+- `__init__` → constructor, runs automatically on object creation.
+- `self` → refers to the current object.
+- Access members via **dot notation**: `obj.attribute`, `obj.method()`.
+
+---
+
+## 4. Encapsulation
+- Restricting direct access to data — data hidden, accessed via methods.
+- `__variable` (double underscore prefix) → "private" (name-mangled).
+
+```python
+class Desktop:
+    def __init__(self):
+        self.__max_price = 25000
+
+    def sell(self):
+        return f"Selling Price: {self.__max_price}"
+
+    def set_max_price(self, price):
+        if price > self.__max_price:
+            self.__max_price = price
+
+d = Desktop()
+print(d.sell())              # 25000
+d.__max_price = 35000        # doesn't actually change private var
+print(d.sell())              # still 25000
+d.set_max_price(35000)       # correct way — via setter
+print(d.sell())              # 35000
+```
+👉 Direct external assignment to `__max_price` fails silently — only the setter method can modify it (true encapsulation).
+
+---
+
+## 5. Inheritance
+- Child class reuses parent class's attributes/methods.
+- Syntax: `class Child(Parent):`
+
+```python
+class Parent:
+    parentAttr = 100
+    def __init__(self):
+        print("Calling parent constructor")
+    def parentMethod(self):
+        print("Calling parent method")
+    def setAttr(self, attr):
+        Parent.parentAttr = attr
+    def getAttr(self):
+        print("Parent attribute :", Parent.parentAttr)
+
+class Child(Parent):
+    def __init__(self):
+        print("Calling child constructor")
+    def childMethod(self):
+        print("Calling child method")
+
+c = Child()
+c.childMethod()     # own method
+c.parentMethod()    # inherited method
+c.setAttr(200)
+c.getAttr()          # Parent attribute : 200
+```
+
+**Multiple Inheritance:**
+```python
+class A: ...
+class B: ...
+class C(A, B): ...   # inherits from both A and B
+```
+
+**Checking relationships:**
+| Function | Checks |
+|---|---|
+| `issubclass(sub, sup)` | Is `sub` a subclass of `sup`? |
+| `isinstance(obj, Class)` | Is `obj` an instance of `Class` (or its subclass)? |
+
+---
+
+## 6. Polymorphism
+- "Many forms" → subclass provides its own implementation of a method already in the parent (**method overriding**).
+
+```python
+class Parent:
+    def myMethod(self):
+        print("Calling parent method")
+
+class Child(Parent):
+    def myMethod(self):
+        print("Calling child method")   # overrides parent
+
+c = Child()
+c.myMethod()   # Calling child method
+```
+
+---
+
+## 7. Dunder (Magic) Methods — Overloading
+
+| Method | Purpose | Sample Call |
+|---|---|---|
+| `__init__(self,...)` | Constructor | `obj = ClassName(args)` |
+| `__del__(self)` | Destructor | `del obj` |
+| `__repr__(self)` | Evaluable string repr | `repr(obj)` |
+| `__str__(self)` | Printable string repr | `str(obj)` |
+| `__cmp__(self, x)` | Comparison | `cmp(obj, x)` |
+
+### Operator Overloading (e.g., `+`)
+```python
+class Vector:
+    def __init__(self, a, b):
+        self.a = a
+        self.b = b
+    def __str__(self):
+        return 'Vector (%d, %d)' % (self.a, self.b)
+    def __add__(self, other):
+        return Vector(self.a + other.a, self.b + other.b)
+
+v1 = Vector(2,10)
+v2 = Vector(5,-2)
+print(v1 + v2)   # Vector (7, 8)
+```
+👉 Define `__add__` to make `+` work with custom objects.
+
+---
+
+## Quick Recall (So Far)
+- Class = blueprint, Object = instance.
+- `__init__` → constructor, `self` → current instance.
+- Encapsulation → `__var` hides data, access via methods.
+- Inheritance → `class Child(Parent)`, reuse + extend.
+- Polymorphism → override parent methods in child.
+- Dunder methods (`__str__`, `__add__`, etc.) → customize built-in behavior.
+
+---
+
+## 8. Class & Object — Deeper Look
+
+- Everything in Python is an **object** (numbers, strings, lists, functions, etc.) of some built-in or user-defined class.
+- `object` class is the **base class** for all classes in Python.
+
+### Creating a Class
+```python
+class ClassName:
+    'Optional docstring'
+    class_suite   # attributes + methods
+```
+
+```python
+class Employee:
+    'Common base class for all employees'
+    empCount = 0          # class variable (shared by all instances)
+
+    def __init__(self, name, salary):
+        self.name = name
+        self.salary = salary
+        Employee.empCount += 1
+
+    def displayCount(self):
+        print("Total Employee %d" % Employee.empCount)
+
+    def displayEmployee(self):
+        print("Name:", self.name, ", Salary:", self.salary)
+```
+- `empCount` → class variable, shared across all objects.
+- `self` → auto-passed reference to current instance (not passed manually while calling).
+
+### Creating Objects
+```python
+emp1 = Employee("Zara", 2000)
+emp2 = Employee("Manni", 5000)
+```
+
+### Accessing Attributes
+```python
+emp1.displayEmployee()
+print(Employee.empCount)      # class variable via class name
+```
+
+### Add / Modify / Delete Attributes Dynamically
+```python
+emp1.age = 7        # add
+emp1.age = 8        # modify
+del emp1.age         # delete
+```
+
+### Attribute Functions (alternative to dot notation)
+| Function | Purpose |
+|---|---|
+| `getattr(obj, name)` | Get attribute value |
+| `hasattr(obj, name)` | Check if attribute exists |
+| `setattr(obj, name, value)` | Set/create attribute |
+| `delattr(obj, name)` | Delete attribute |
+
+```python
+hasattr(emp1, 'age')
+getattr(emp1, 'age')
+setattr(emp1, 'age', 8)
+delattr(emp1, 'age')
+```
+
+---
+
+## 9. Built-in Class Attributes
+
+| Attribute | Meaning |
+|---|---|
+| `__dict__` | Class namespace dictionary |
+| `__doc__` | Docstring |
+| `__name__` | Class name |
+| `__module__` | Module where class is defined |
+| `__bases__` | Tuple of base (parent) classes |
+
+```python
+print(Employee.__doc__)
+print(Employee.__name__)
+print(Employee.__bases__)
+```
+
+---
+
+## 10. Built-in Class of Data Types
+- Use `type()` to check which built-in class a value belongs to.
+```python
+type(20)          # <class 'int'>
+type(55.50)        # <class 'float'>
+type("Hi")          # <class 'str'>
+type({'a':1})        # <class 'dict'>
+type(len)              # <class 'builtin_function_or_method'>
+```
+
+---
+
+## 11. Garbage Collection (Destroying Objects)
+- Python **auto-deletes** unused objects to free memory.
+- Triggered when an object's **reference count reaches 0**.
+- Ref count ↑ → new name assigned / added to a container.
+- Ref count ↓ → `del`, reassignment, or going out of scope.
+
+### `__del__()` — Destructor
+- Special method called just before an object is destroyed.
+```python
+class Point:
+    def __init__(self, x=0, y=0):
+        self.x = x
+        self.y = y
+    def __del__(self):
+        print(self.__class__.__name__, "destroyed")
+
+pt1 = Point()
+pt2 = pt1
+pt3 = pt1
+del pt1
+del pt2
+del pt3        # only now → "Point destroyed" (ref count hits 0)
+```
+
+---
+
+## 12. Data Hiding (Name Mangling)
+- Prefix attribute with `__` (double underscore) → hidden from outside.
+- Python internally renames it to `_ClassName__attrName`.
+
+```python
+class JustCounter:
+    __secretCount = 0
+    def count(self):
+        self.__secretCount += 1
+        print(self.__secretCount)
+
+c = JustCounter()
+c.count()          # 1
+c.count()          # 2
+print(c.__secretCount)          # AttributeError!
+print(c._JustCounter__secretCount)   # 2  ← works (name-mangled access)
+```
+
+---
+
+## Quick Recall (Updated)
+- `object` → base class of everything in Python.
+- Class variable (shared) vs instance variable (`self.x`, unique per object).
+- `getattr/hasattr/setattr/delattr` → dynamic attribute handling.
+- `__dict__`, `__doc__`, `__name__`, `__module__`, `__bases__` → built-in class info.
+- `type()` → check an object's class.
+- Garbage collection → auto, based on reference count; `__del__()` = destructor.
+- `__var` → name-mangled to `_ClassName__var` for data hiding.
+
+---
+*(More topics to be added below as shared...)*
+
+# Python Class Attributes & Instance Attributes – Quick Revision Notes
+
+### What are Attributes?
+Variables defined inside a class.  
+They describe the data a class holds.
+
+**Two types:**
+1. **Class Attributes**
+2. **Instance Attributes**
+
+---
+
+### Class Attributes
+- Belong to the **class** (not individual objects)
+- **Shared** by all instances
+- Defined **outside** any method (including `__init__`)
+- Can be accessed using both **class name** and **object name**
+
+**Example**
+```python
+class Employee:
+    name = "Bhavesh Aggarwal"   # class attribute
+    age = 30
+
+emp = Employee()
+print(emp.name)          # via object
+print(Employee.name)     # via class
+```
+
+**Modifying Class Attribute**
+```python
+class Employee:
+    empCount = 0          # class attribute
+
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+        Employee.empCount += 1   # modify using class name
+
+e1 = Employee("Bhavana", 24)   # empCount = 1
+e2 = Employee("Rajesh", 26)    # empCount = 2
+```
+
+**Why use Class Attributes?**
+- Same value for every object
+- Set default values
+- Useful for counters / shared data
+- Help create singletons
+
+---
+
+### Built-in Class Attributes
+Every class has these:
+
+| Attribute    | Meaning                          |
+|--------------|----------------------------------|
+| `__dict__`   | Class namespace (dictionary)     |
+| `__doc__`    | Documentation string             |
+| `__name__`   | Class name                       |
+| `__module__` | Module where class is defined    |
+| `__bases__`  | Base classes (tuple)             |
+
+Access: `ClassName.__name__`, `ClassName.__dict__`, etc.
+
+---
+
+### Instance Attributes
+- Belong to **individual objects**
+- Defined **inside `__init__`** using `self`
+- Unique to each instance
+- Accessed only via the object
+
+**Example**
+```python
+class Student:
+    def __init__(self, name, grade):
+        self.name = name      # instance attribute
+        self.grade = grade
+
+s1 = Student("Ram", "B")
+s2 = Student("Shyam", "C")
+```
+
+---
+
+### Instance vs Class Attributes (Quick Comparison)
+
+| Point           | Instance Attribute             | Class Attribute                 |
+|-----------------|--------------------------------|---------------------------------|
+| Defined where   | Inside `__init__`              | Outside any method              |
+| Access          | Only via object                | Via class **or** object         |
+| Value           | Unique to each object          | Shared by all objects           |
+| Change effect   | Affects only that object       | Affects all objects             |
+
+---
+
+**Remember**
+- Class attribute → shared, defined at class level  
+- Instance attribute → unique, defined with `self` in `__init__`
+
+# Python OOP — Running Notes (Short)
+
+## 1. OOP Basics
+- OOP = objects (attributes + behavior). Class = blueprint, Object = instance.
+- Procedural (old) had global data, top-down, hard to maintain → OOP fixes this.
+- 5 pillars: Class, Object, Encapsulation, Inheritance, Polymorphism.
+
+## 2. Class & Object
+```python
+class Smartphone:
+    def __init__(self, device, brand):
+        self.device = device
+        self.brand = brand
+    def description(self):
+        return f"{self.device} of {self.brand}"
+
+obj = Smartphone("Phone", "Samsung")
+```
+- `__init__` = constructor. `self` = current instance. Access via `obj.attr` / `obj.method()`.
+- `object` class is base of all Python classes.
+- `type(x)` → tells built-in class of any value.
+
+## 3. Encapsulation
+- `__var` (double underscore) → hides data, name-mangled to `_ClassName__var`.
+- Access/modify only via class methods (getter/setter), not directly from outside.
+
+## 4. Inheritance
+```python
+class Parent:
+    def parentMethod(self): print("parent")
+
+class Child(Parent):
+    def childMethod(self): print("child")
+
+c = Child()
+c.parentMethod()   # inherited
+```
+- Multiple inheritance: `class C(A, B):`
+- `issubclass(sub, sup)`, `isinstance(obj, Class)` → check relationships.
+
+## 5. Polymorphism
+- Child overrides parent's method (same name, new behavior).
+
+## 6. Dunder (Magic) Methods
+| Method | Purpose |
+|---|---|
+| `__init__` | Constructor |
+| `__del__` | Destructor |
+| `__str__` | `str(obj)` representation |
+| `__repr__` | `repr(obj)` representation |
+| `__add__` | Operator overloading (`+`) |
+
+```python
+class Vector:
+    def __init__(self,a,b): self.a=a; self.b=b
+    def __add__(self,o): return Vector(self.a+o.a, self.b+o.b)
+```
+
+## 7. Attributes: Class vs Instance
+| | Instance Attr | Class Attr |
+|---|---|---|
+| Defined | Inside `__init__` (`self.x`) | Inside class, outside `__init__` |
+| Access | Via object only | Via class or object |
+| Shared? | No | Yes (all objects) |
+
+```python
+class Employee:
+    empCount = 0            # class attr
+    def __init__(self, name):
+        self.name = name    # instance attr
+        Employee.empCount += 1
+```
+- Modify class attr via `ClassName.attr = val` (not `self.attr =`, that creates instance attr instead).
+
+## 8. Dynamic Attribute Handling
+| Function | Purpose |
+|---|---|
+| `getattr(obj,name)` | Get value |
+| `hasattr(obj,name)` | Check exists |
+| `setattr(obj,name,val)` | Set/create |
+| `delattr(obj,name)` | Delete |
+
+## 9. Built-in Class Attributes
+`__dict__`, `__doc__`, `__name__`, `__module__`, `__bases__` — accessed via `ClassName.__xxx__`.
+
+## 10. Garbage Collection
+- Auto-deletes objects when **reference count = 0**.
+- `__del__(self)` → destructor, runs just before object is destroyed.
+
+## 11. Class Methods
+- `cls` ↔ `self` (class method ↔ instance method).
+```python
+class Employee:
+    empCount = 0
+    def __init__(self, name):
+        self.name = name
+        Employee.empCount += 1
+
+    @classmethod
+    def showcount(cls):
+        print(cls.empCount)
+
+    @classmethod
+    def newemployee(cls, name):   # alternate constructor
+        return cls(name)
+```
+- Also: `classmethod(func)` (older way) same as `@classmethod`.
+- Dynamically add/remove: `setattr(Cls, "name", classmethod_func)` / `del Cls.method`.
+- Static method: like class method but **no `cls`**, can't touch class state.
+
+## Quick Recall
+- `self` → instance, `cls` → class.
+- `__var` → private (name-mangled).
+- Class attr shared; instance attr unique.
+- `__init__`/`__del__` → constructor/destructor.
+- `@classmethod` → alt constructors, class-level operations.
+
+---
+*(More topics to be added as shared...)*
+
+# Python Static Method – Quick Revision Notes
+
+## What it is
+- A method that belongs to the **class**, not an instance
+- No `self` or `cls` required
+- Can't access/modify instance or class state directly
+
+## Why "static"?
+Bound to the class, behaves same regardless of object state — used for utility/helper functions related to the class.
+
+## Two ways to create
+
+### 1. `staticmethod()` function
+```python
+def show():
+    print("hello")
+show = staticmethod(show)
+```
+
+### 2. `@staticmethod` decorator (preferred, modern way)
+```python
+@staticmethod
+def show():
+    print("hello")
+```
+
+## Calling it
+- Via class: `ClassName.method()`
+- Via object: `obj.method()` — both work
+
+## Key differences (memory hook — "SIC" rule)
+
+| Type | First arg | Access |
+|---|---|---|
+| **S**tatic method | none | neither instance nor class |
+| **I**nstance method | `self` | instance data |
+| **C**lass method | `cls` | class data |
+
+## Advantages (memorize as U-I-P-P)
+- **U**tility function — reusable, no instance needed
+- **I**ndependent of instance — call via class name directly
+- **P**redictable — behavior never changes with object state
+- **P**revents overriding of that method's behavior
+
+## One-line summary to recall instantly
+> Static method = plain function stored inside a class, called without `self`/`cls`, used for class-level utility tasks.
+

@@ -3593,3 +3593,758 @@ Pythonic Preference: Use `for item in list` by default. Use `enumerate()` instea
 `while` Loop Risk: Forgetting `i += 1` results in an infinite loop.
 Index Rules: Python indices are 0-indexed (start at 0 and run up to `len(list) - 1`).
 
+# List Comprehension — Micro Notes
+
+## Syntax
+```python
+new_list = [expression for item in iterable if condition]
+```
+
+## Basic Example
+```python
+string = "hello world"
+upper = [c.upper() for c in string if c.isalpha()]
+print(upper)   # ['H','E','L','L','O','W','O','R','L','D']
+```
+
+## With Lambda
+```python
+original_list = [1,2,3,4,5]
+doubled = [(lambda x: x*2)(x) for x in original_list]
+print(doubled)   # [2,4,6,8,10]
+```
+
+## Nested Loops (Combinations)
+```python
+list1=[1,2,3]; list2=[4,5,6]
+comb = [(x,y) for x in list1 for y in list2]
+print(comb)   # [(1,4),(1,5),(1,6),(2,4)...(3,6)]
+```
+
+## With Conditionals
+```python
+evens = [x for x in range(1,21) if x%2==0]
+print(evens)   # [2,4,6,...,20]
+```
+
+## vs For Loop (Same Result)
+```python
+# For loop
+chars=[]
+for ch in 'TutorialsPoint':
+    if ch not in 'aeiou':
+        chars.append(ch)
+
+# List comprehension
+chars = [ch for ch in 'TutorialsPoint' if ch not in 'aeiou']
+```
+
+## Squares Example
+```python
+squares = [x*x for x in range(1,11)]
+# [1,4,9,16,25,36,49,64,81,100]
+```
+
+## Advantages
+- **Concise** — less code than for-loop
+- **Efficient** — faster (interpreter-optimized)
+- **Clear** — readable intent
+- **Fewer bugs** — compact = less error-prone
+
+## Quick Recall
+`[expr for item in iterable if cond]` → replaces for-loop + append pattern in one line.
+
+# Sorting Lists — Micro Notes
+
+## Two Ways to Sort
+| Method | Modifies Original? | Returns |
+|---|---|---|
+| `list.sort()` | Yes (in-place) | `None` |
+| `sorted(iterable)` | No (leaves original unchanged) | New sorted list |
+
+## `sort()` Method
+```python
+list_name.sort(key=None, reverse=False)
+```
+```python
+list1 = ['physics','Biology','chemistry','maths']
+list1.sort()
+# ['Biology', 'chemistry', 'maths', 'physics']
+
+list2 = [10,16,9,24,5]
+list2.sort()
+# [5, 9, 10, 16, 24]
+```
+
+## `sorted()` Function
+```python
+sorted(iterable, key=None, reverse=False)
+```
+```python
+numbers = [3,1,4,1,5,9,2,6,5,3,5]
+print(sorted(numbers, reverse=True))
+# [9,6,5,5,5,4,3,3,2,1,1]
+```
+
+## Sorting with `key` (Callback Function)
+
+**Using `str.lower`:**
+```python
+list1 = ['Physics','biology','Biomechanics','psychology']
+list1.sort(key=str.lower)
+# ['biology', 'Biomechanics', 'Physics', 'psychology']
+```
+
+**Using custom function:**
+```python
+def myfunction(x):
+    return x % 10
+
+list1 = [17,23,46,51,90]
+list1.sort(key=myfunction)
+# [90, 51, 23, 46, 17]   → sorted by last digit
+```
+
+## Quick Recall
+- `sort()` → in-place, no return value, only works on lists.
+- `sorted()` → returns new list, works on any iterable (list/tuple/string).
+- `reverse=True` → descending order.
+- `key=func` → custom sort logic (case-insensitive, by remainder, etc.).
+
+# Copying Lists — Micro Notes
+
+## Shallow Copy vs Deep Copy
+| Type | What It Does | Nested Changes Affect Original? |
+|---|---|---|
+| Shallow Copy | Copies references to elements | Yes (if elements are mutable) |
+| Deep Copy | Recursively copies all nested objects | No — fully independent |
+
+### Shallow Copy Example
+```python
+import copy
+original_list = [[1,2,3],[4,5,6],[7,8,9]]
+shallow = copy.copy(original_list)
+shallow[0][0] = 100
+print(original_list)   # [[100,2,3],[4,5,6],[7,8,9]]  ← changed too!
+```
+
+### Deep Copy Example
+```python
+import copy
+original_list = [[1,2,3],[4,5,6],[7,8,9]]
+deep = copy.deepcopy(original_list)
+deep[0][0] = 100
+print(original_list)   # [[1,2,3],[4,5,6],[7,8,9]]  ← unaffected
+```
+
+## Ways to Copy a List (Flat Lists)
+
+### 1. Slice Notation
+```python
+original_list = [1,2,3,4,5]
+copied_list = original_list[1:4]
+copied_list[0] = 100
+# original unaffected → [1,2,3,4,5]
+```
+
+### 2. `list()` Function
+```python
+copied_list = list(original_list)
+```
+
+### 3. `copy()` Function (shallow copy)
+```python
+import copy
+copied_list = copy.copy(original_list)
+```
+
+## Quick Recall
+- **Shallow copy** → new outer list, but inner objects still shared (risky with nested lists).
+- **Deep copy** → fully independent, safe for nested/mutable structures.
+- For simple **flat lists** (no nesting), slice `[:]`, `list()`, and `copy()` all work fine as independent copies.
+- Use `copy.deepcopy()` when the list contains **nested lists/dicts**.
+
+# Join Lists — Micro Notes
+
+| Method | Syntax | Modifies Original? |
+|---|---|---|
+| `+` operator | `L1 + L2` | No (new list) |
+| List comprehension | `[i for l in [L1,L2] for i in l]` | No (new list) |
+| `append()` (loop) | `list1.append(elem)` | Yes |
+| `extend()` | `list1.extend(list2)` | Yes |
+
+```python
+L1 = [10,20]; L2 = ['a','b']
+L1 + L2                       # [10,20,'a','b']
+
+[i for l in [L1,L2] for i in l]   # same result
+
+list1=[1,2]; list2=[3,4]
+for e in list2: list1.append(e)   # [1,2,3,4]
+
+list1=[1,2]; list1.extend([3,4])  # [1,2,3,4]
+```
+
+👉 `+` → new list. `extend()` → fastest in-place join.
+
+# Python Tuples — Micro Notes
+
+## What Is a Tuple?
+- Ordered sequence in `()`, comma-separated.
+- Can hold **mixed data types**.
+- **Immutable** — cannot add/modify/remove items.
+
+```python
+tup1 = ("Rohan", "Physics", 21, 69.75)
+empty = ()
+single = (50,)   # comma needed for single-item tuple
+```
+
+## Accessing Values
+```python
+tup1 = ('physics','chemistry',1997,2000)
+print(tup1[0])      # physics
+print(tup1[1:5])    # slicing works like lists
+```
+
+## Updating — Not Allowed Directly
+```python
+tup1 = (12, 34.56)
+tup2 = ('abc','xyz')
+tup3 = tup1 + tup2   # create NEW tuple by concatenation
+# (12, 34.56, 'abc', 'xyz')
+```
+
+## Deleting
+- Can't delete single elements.
+- Can delete **entire tuple** with `del`.
+```python
+tup = ('physics','chemistry')
+del tup   # tup no longer exists
+```
+
+## Tuple Operations
+| Expression | Result | Meaning |
+|---|---|---|
+| `(1,2,3)+(4,5,6)` | `(1,2,3,4,5,6)` | Concatenation |
+| `('Hi!',)*4` | `('Hi!','Hi!','Hi!','Hi!')` | Repetition |
+| `3 in (1,2,3)` | `True` | Membership |
+
+## Indexing & Slicing (same as list/string)
+```python
+L = ('spam','Spam','SPAM!')
+L[2]    # SPAM!
+L[-2]   # Spam
+L[1:]   # ('Spam','SPAM!')
+```
+
+## No Enclosing Delimiters (Implicit Tuple)
+```python
+x, y = 1, 2   # tuple packing without ()
+print(x, y)   # 1 2
+```
+
+## Built-in Functions
+| Function | Purpose |
+|---|---|
+| `len(tuple)` | Length |
+| `max(tuple)` | Max value |
+| `min(tuple)` | Min value |
+| `tuple(seq)` | Convert list → tuple |
+
+## Quick Recall
+- Tuple = **immutable list**.
+- Single-item tuple needs trailing comma: `(50,)`.
+- `+` → concat (new tuple), `*` → repeat.
+- `del` removes whole tuple, not individual items.
+# Access Tuple Items — Micro Notes
+
+## Indexing (starts at 0)
+```python
+tuple1 = ("Rohan","Physics",21,69.75)
+tuple1[0]   # Rohan
+```
+
+## Negative Indexing (from end, -1 = last)
+```python
+tup1 = ("a","b","c","d")
+tup1[-1]    # d
+```
+
+## Slicing `[start:stop]` (stop is exclusive)
+```python
+tup1 = ("a","b","c","d")
+tup1[1:]     # ('b','c','d')
+tup1[1:3]    # ('b','c')   → subtuple
+tup1[:2]     # ('a','b')
+tup1[:]      # entire tuple
+```
+
+## Slicing with Negative Index
+```python
+tup2 = (1,2,3,4,5)
+tup2[2:-1]   # (3, 4)
+```
+
+## Quick Recall
+| Syntax | Meaning |
+|---|---|
+| `t[i]` | Item at index `i` |
+| `t[-i]` | Item from end |
+| `t[a:b]` | Items from `a` to `b-1` |
+| `t[a:]` | From `a` to end |
+| `t[:b]` | From start to `b-1` |
+| `t[:]` | Full copy of tuple |
+
+👉 Same indexing/slicing rules as **lists and strings**.
+
+# Updating Tuples — Micro Notes
+
+## Key Idea
+- Tuples are **immutable** → can't change directly.
+- "Update" = create a **new** tuple.
+
+## 1. Using `+` (Concatenation)
+```python
+T1 = (10,20,30,40)
+T2 = ('one','two')
+T1 = T1 + T2
+# (10, 20, 30, 40, 'one', 'two')
+```
+
+## 2. Using Slicing (insert in middle)
+```python
+T1 = (37,14,95,40)
+new = ('green','blue')
+updated = T1[:2] + new + T1[2:]
+# (37, 14, 'green', 'blue', 95, 40)
+```
+
+## 3. Using List Comprehension
+```python
+T1 = (10,20,30,40)
+updated = tuple([x+100 for x in T1])
+# (110, 120, 130, 140)
+```
+
+## 4. Using `append()` (via list conversion)
+```python
+T1 = (10,20,30,40)
+list_T1 = list(T1)
+list_T1.append(50)
+updated = tuple(list_T1)
+# (10, 20, 30, 40, 50)
+```
+
+## Quick Recall
+| Method | Approach |
+|---|---|
+| `+` | Concatenate tuples → new tuple |
+| Slicing | Combine slices + new elements |
+| List comp | Convert→modify→convert back |
+| `append()` | Convert to list→append→convert back |
+
+👉 All methods work around immutability by building a **new tuple**.
+
+# Unpack Tuple Items — Micro Notes
+
+## Basic Unpacking
+- Assign tuple items to variables (count must match).
+```python
+tup1 = (10,20,30)
+x, y, z = tup1
+# x=10 y=20 z=30
+```
+
+## ValueError if Count Mismatches
+```python
+tup1 = (10,20,30)
+x, y = tup1        # ValueError: too many values to unpack
+x, y, p, q = tup1  # ValueError: not enough values to unpack
+```
+
+## Unpacking with `*` (variable-length)
+- `*var` collects **extra** items as a **list**.
+
+**`*` on last variable:**
+```python
+tup1 = (10,20,30)
+x, *y = tup1
+# x=10  y=[20,30]
+```
+
+**`*` in the middle:**
+```python
+tup1 = (10,20,30,40,50,60)
+x, *y, z = tup1
+# x=10  y=[20,30,40,50]  z=60
+```
+
+**`*` on first variable:**
+```python
+tup1 = (10,20,30,40,50,60)
+*x, y, z = tup1
+# x=[10,20,30,40]  y=50  z=60
+```
+
+## Quick Recall
+- Normal unpacking → variable count **must equal** tuple length.
+- `*var` → absorbs remaining items into a **list**; only one `*` allowed per unpacking.
+- Fixed variables (without `*`) always get single values; `*` variable gets the "leftover".
+
+# Joining Tuples — Micro Notes
+
+| Method | Syntax | Result Type |
+|---|---|---|
+| `+` operator | `T1 + T2` | tuple |
+| List comprehension | `[i for t in [T1,T2] for i in t]` | **list** (not tuple) |
+| `extend()` (via list) | convert→extend→convert back | tuple |
+| `sum()` | `sum((T1,T2), ())` | tuple (works only if numeric-safe start) |
+| `for` loop | `T1 += (item,)` | tuple |
+
+```python
+T1 = (10,20); T2 = ('a','b')
+
+T1 + T2                          # (10,20,'a','b')
+
+[i for t in [T1,T2] for i in t]  # [10,20,'a','b']  ← list, not tuple
+
+L1=list(T1); L2=list(T2)
+L1.extend(L2); tuple(L1)          # (10,20,'a','b')
+
+sum((T1,T2), ())                  # (10,20,'a','b')
+
+for t in T2: T1 += (t,)            # (10,20,'a','b')
+```
+
+👉 `+` is simplest. List comprehension gives a **list**, not tuple, unless wrapped with `tuple(...)`.
+
+
+# Tuple Methods — Micro Notes
+
+## Key Point
+- Tuples are **immutable** → only 2 built-in methods (no add/remove methods).
+
+| Method | Purpose |
+|---|---|
+| `tuple.count(obj)` | Count occurrences of `obj` |
+| `tuple.index(obj)` | Index of **first** occurrence of `obj` |
+
+## `index()` Method
+```python
+tup1 = (25, 12, 10, -21, 10, 100)
+x = tup1.index(10)
+print(x)   # 2   (first occurrence)
+```
+- Raises `ValueError` if item not found.
+
+## `count()` Method
+```python
+tup1 = (10, 20, 45, 10, 30, 10, 55)
+c = tup1.count(10)
+print(c)   # 3
+```
+- Works with evaluated expressions too:
+```python
+tup1 = (10, 20/80, 0.25, 10/40, 30, 10, 55)  # → (10, 0.25, 0.25, 0.25, 30, 10, 55)
+tup1.count(0.25)   # 3
+```
+
+## Exploring Methods
+```python
+print(dir((1,2)))          # lists all tuple attributes/methods
+print(help((1,2).index))   # detailed docs for index()
+```
+
+## Quick Recall
+- Only **2 methods**: `count()` and `index()` — no `append`, `remove`, `sort`, etc.
+- `index()` → first match, error if absent.
+- `count()` → occurrence count, works on numeric expressions too.
+
+
+# Python Sets — Micro Notes
+
+## What Is a Set?
+- **Unordered**, collection of **unique** elements.
+- **Mutable** — can add/remove items.
+- Defined using `{}` or `set()`.
+
+```python
+my_set = {1,2,3,4,5}
+my_set = set([1,2,3,4,5])
+```
+
+## Duplicates Auto-Removed
+```python
+my_set = {1,2,2,3,3,4,5,5}
+# {1, 2, 3, 4, 5}
+```
+- Can hold mixed (immutable) types: `{1, 'hello', (1,2,3)}`
+
+## Add / Remove
+```python
+my_set.add(4)        # adds element
+
+my_set.remove(3)      # removes; KeyError if absent
+my_set.discard(5)     # removes; NO error if absent
+```
+
+## Membership Test
+```python
+2 in my_set   # True/False
+```
+
+## Set Operations
+| Operation | Method | Operator |
+|---|---|---|
+| Union | `union()` | `|` |
+| Intersection | `intersection()` | `&` |
+| Difference | `difference()` | `-` |
+| Symmetric Diff | `symmetric_difference()` | `^` |
+
+## Set Comprehension
+```python
+squared_set = {x**2 for x in range(1,6)}
+# {1, 4, 9, 16, 25}
+
+even_set = {x for x in range(1,11) if x%2==0}
+# {2, 4, 6, 8, 10}
+
+nested_set = {(x,y) for x in range(1,3) for y in range(1,3)}
+# {(1,1),(1,2),(2,1),(2,2)}
+```
+
+## Frozen Set (Immutable Set)
+```python
+fs = frozenset([1,2,3])
+fs.add(4)   # AttributeError — frozenset has no add()
+```
+
+## Quick Recall
+- Set = unordered + unique + mutable.
+- `add()`/`remove()`/`discard()` → modify set.
+- `remove()` errors if missing, `discard()` doesn't.
+- `frozenset()` → immutable version of set.
+- Set comprehension: `{expr for item in iterable if cond}`.
+
+# Access Set Items — Micro Notes
+
+## Key Point
+- Sets are **unordered**, **no index/key** → can't access via `set[i]`.
+- Access only via **loop** or **comprehension**.
+
+## Using `for` Loop
+```python
+langs = {"C","C++","Java","Python"}
+for lang in langs:
+    print(lang)
+```
+
+## Using List Comprehension
+```python
+my_set = {1,2,3,4,5}
+accessed = [item for item in my_set]
+# [1, 2, 3, 4, 5]
+```
+
+## Accessing Subsets
+```python
+import itertools
+original_set = {1,2,3,4}
+
+{1,2}.issubset(original_set)   # True
+
+# All 2-element subsets
+[set(s) for s in itertools.combinations(original_set, 2)]
+# [{1,2},{1,3},{1,4},{2,3},{2,4},{3,4}]
+```
+
+## Checking if Item Exists (`in` / `not in`)
+```python
+langs = {"C","C++","Java","Python"}
+"Java" in langs        # True
+"SQL" not in langs     # True
+```
+
+## Quick Recall
+- No indexing (`set[0]` → Error).
+- Use `for` loop or list comprehension to access elements.
+- `issubset()` → check subset relation.
+- `in` / `not in` → fast membership testing.
+
+# Add Set Items — Micro Notes
+
+## `add()` — Add Single Element
+```python
+language = set()
+language.add("C")
+language.add("Python")
+# {'C', 'Python'}
+```
+- No change if element already present.
+
+## `update()` — Add Multiple Elements
+```python
+my_set = {1,2,3}
+my_set.update([4])
+# {1,2,3,4}
+
+lang1 = {"C","Java"}
+lang2 = {"PHP","C#"}
+lang1.update(lang2)
+# {'C','Java','PHP','C#'}
+
+set1 = set("Hello")
+set1.update("World")
+# {'H','e','l','o','W','r','d'}
+```
+- Accepts list, tuple, set, or string as argument.
+
+## Union Operator `|` / `union()`
+```python
+lang1 = {"C","C++"}
+lang2 = {"PHP","C#"}
+
+lang1.union(lang2)     # method form
+lang1 | lang2           # operator form
+# {'C','C++','PHP','C#'}
+```
+- Also works with sequences (auto-converted to set):
+```python
+lang1.union(["PHP","C#"])
+```
+
+## Set Comprehension
+```python
+numbers = [1,2,3,4,5]
+squares_set = {n**2 for n in numbers}
+# {1, 4, 9, 16, 25}
+```
+
+## Quick Recall
+| Method | Adds | Argument |
+|---|---|---|
+| `add(x)` | Single item | Immutable obj |
+| `update(x)` | Multiple items | Iterable (list/tuple/set/string) |
+| `union()` / `\|` | Combines 2 sets | Set or sequence |
+| `{expr for x in iter}` | Custom generated set | — |
+
+👉 Sets can only hold **immutable (hashable)** elements.
+
+# Remove Set Items — Micro Notes
+
+## Basic Removal Methods
+| Method | Removes | Error if Missing/Empty? |
+|---|---|---|
+| `remove(x)` | Specific item | Yes → `KeyError` |
+| `discard(x)` | Specific item | No |
+| `pop()` | Arbitrary item | Yes, if set empty |
+| `clear()` | All items | No |
+
+```python
+s = {"Rohan","Physics",21,69.75}
+s.remove("Physics")     # error if not found
+s.discard("PHP")        # no error even if absent
+s.pop()                  # removes random item
+s.clear()                 # set()
+```
+
+## Remove Common Items (`difference_update`)
+```python
+s1={1,2,3,4,5}; s2={4,5,6,7,8}
+s1.difference_update(s2)
+# s1 → {1,2,3}   (removes items also in s2)
+```
+
+## Remove Items in Either Set (Symmetric Difference)
+```python
+set1={1,2,3,4}; set2={3,4,5,6}
+set1 ^ set2                        # {1,2,5,6}
+set1.symmetric_difference(set2)     # same, new set
+set1.symmetric_difference_update(set2)  # modifies set1 in-place
+```
+
+## Keep Only Common Items (`intersection_update`)
+```python
+set1={1,2,3,4}; set2={3,4,5,6}
+set1.intersection_update(set2)
+# set1 → {3,4}
+```
+
+## `intersection()` — Non-destructive Version
+```python
+s1={1,2,3,4,5}; s2={4,5,6,7,8}
+s3 = s1.intersection(s2)
+# s3 → {4,5}   (s1, s2 unchanged)
+```
+
+## Quick Recall Table
+| Goal | Method |
+|---|---|
+| Remove 1 item (error if missing) | `remove()` |
+| Remove 1 item (no error) | `discard()` |
+| Remove random item | `pop()` |
+| Empty the set | `clear()` |
+| Remove common items | `difference_update()` |
+| Keep only common items | `intersection_update()` |
+| Get common items (new set) | `intersection()` |
+| Remove uncommon (keep either-only) | `symmetric_difference_update()` / `^` |
+
+
+# Loop Through Set Items — Micro Notes
+
+## Key Point
+- Sets are **unordered** → items accessed in arbitrary order.
+
+## 1. `for` Loop
+```python
+my_set = {25,12,10,-21,10,100}
+for item in my_set:
+    print(item)
+```
+
+## 2. `while` Loop (using iterator)
+```python
+my_set = {1,2,3,4,5}
+it = iter(my_set)
+while True:
+    try:
+        print(next(it))
+    except StopIteration:
+        break
+```
+
+## 3. Set Comprehension
+```python
+numbers = [1,2,3,4,5]
+squares_evens = {x**2 for x in numbers if x%2==0}
+# {4, 16}
+```
+
+## 4. Using `enumerate()` (convert to list first)
+```python
+my_set = {1,2,3,4,5}
+for index, item in enumerate(list(my_set)):
+    print(index, item)
+```
+- `enumerate()` needs a sequence → set converted to list first.
+
+## Using `add()` While Looping (populate a set)
+```python
+my_set = set()
+for i in range(5):
+    my_set.add(i)
+# {0,1,2,3,4}
+```
+- `add()` itself doesn't iterate — used *inside* a loop to build the set.
+
+## Quick Recall
+| Technique | Use Case |
+|---|---|
+| `for item in set` | Simplest, most common |
+| `while` + `iter()`/`next()` | Manual iterator control |
+| Set comprehension | Build filtered/transformed set |
+| `enumerate(list(set))` | Need index + value |
+| `add()` in loop | Populate set from another sequence |
+
+
