@@ -798,3 +798,324 @@ def show():
 ## One-line summary to recall instantly
 > Static method = plain function stored inside a class, called without `self`/`cls`, used for class-level utility tasks.
 
+# Python Constructors – Quick Revision Notes
+
+## What it is
+- A **constructor** is an instance method, automatically called when a new object is created
+- Purpose: initialize instance variables as soon as the object is declared
+- Python's constructor method is always named `__init__()`
+
+## Syntax
+```python
+def __init__(self, parameters):
+    # initialize instance variables
+```
+- `self` (reference to object) is a **mandatory** first parameter — name is convention, not a rule
+
+## Types of Constructor
+
+### 1. Default Constructor
+No parameters other than `self`.
+```python
+class Employee:
+    def __init__(self):
+        self.name = "Bhavana"
+        self.age = 24
+```
+- Every object gets the **same** values.
+
+### 2. Parameterized Constructor
+Takes extra parameters besides `self`.
+```python
+class Employee:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+e1 = Employee("Bhavana", 24)
+e2 = Employee("Bharat", 25)
+```
+- Each object gets **different** values.
+- Can add **default values** to params → object can be created with or without arguments:
+```python
+def __init__(self, name="Bhavana", age=24):
+```
+
+## Instance Methods
+- Any method (besides `__init__`) with `self` as first argument
+- Called by a specific object → operates on that object's data
+```python
+def displayEmployee(self):
+    print(self.name, self.age)
+```
+
+## Attribute Access — Two Ways
+
+**Direct (normal):**
+```python
+emp1.salary = 7000     # add
+emp1.name = 'xyz'       # modify
+del emp1.salary         # delete
+```
+
+**Function-based (memory hook — "GHS-D"):**
+| Function | Purpose |
+|---|---|
+| `getattr(obj, name[, default])` | **G**et attribute value |
+| `hasattr(obj, name)` | **H**as attribute? (True/False) |
+| `setattr(obj, name, value)` | **S**et attribute (creates if missing) |
+| `delattr(obj, name)` | **D**elete attribute |
+
+## Multiple Constructors — NOT Allowed
+- Python does **not support** multiple `__init__()` methods
+- No error thrown — only the **last** `__init__()` definition is kept (overrides earlier ones)
+
+### Workaround: `*args` (variable arguments)
+```python
+class Student:
+    def __init__(self, *args):
+        if len(args) == 1:
+            self.name = args[0]
+        elif len(args) == 2:
+            self.name, self.age = args
+        elif len(args) == 3:
+            self.name, self.age, self.gender = args
+```
+- Lets one constructor handle multiple initialization scenarios based on argument count.
+
+## One-line summary to recall instantly
+> Constructor = `__init__(self, ...)`, auto-runs on object creation to set instance variables; Python allows only one per class, but `*args` can simulate multiple.
+
+# Python Access Modifiers – Short Notes
+
+## Three Types
+| Modifier | Prefix | Accessible from |
+|---|---|---|
+| Public | none | anywhere |
+| Protected | `_var` (single `_`) | class + subclasses |
+| Private | `__var` (double `_`) | within class only |
+
+- Python has **no real enforcement** — these are just naming **conventions**.
+- All members are public by default.
+
+## Private Access → Name Mangling
+- `__age` internally becomes `_ClassName__age`
+- Still accessible via `obj._ClassName__age` (not recommended)
+
+## Property Object — encapsulation shortcut
+```python
+name = property(get_name, set_name)
+```
+- Lets you do `e1.name` / `e1.name = "x"` while actually calling getter/setter methods behind the scenes.
+
+## One-liner to recall
+> Public = no prefix, Protected = `_var`, Private = `__var` (name-mangled) — all just convention, use `property()` for clean getter/setter access.
+
+# Python Inheritance – Short Notes
+
+## What it is
+- Child class inherits properties/methods of a parent (base) class
+- 'IS A' relationship → e.g., Car IS A Vehicle
+
+## Syntax
+```python
+class Parent:
+    ...
+class Child(Parent):
+    ...
+```
+
+## 5 Types of Inheritance
+| Type | Meaning |
+|---|---|
+| Single | one child ← one parent |
+| Multiple | one child ← multiple parents |
+| Multilevel | grandparent → parent → child (chain) |
+| Hierarchical | multiple children ← one parent |
+| Hybrid | combination of above types |
+
+## Method Resolution Order (MRO)
+- Decides which method Python calls when multiple parents define it
+- Order: **bottom → top** (child first, then parents left→right)
+- Check via `ClassName.mro()`
+
+## `super()` Function
+- Used inside child class to call parent's methods/constructor
+```python
+class Child(Parent):
+    def __init__(self, msg):
+        super().__init__(msg)
+```
+
+## One-liner to recall
+> Inheritance = child class reuses parent's code; 5 types (Single, Multiple, Multilevel, Hierarchical, Hybrid); MRO decides method lookup order; `super()` calls the parent.
+
+# Python Multiple Inheritance – Short Notes
+
+## What it is
+- A child class inherits from **more than one** parent class
+```python
+class Child(Father, Mother):
+    pass
+```
+- Child gets access to methods/attributes of all parents
+
+## Same Method Name in Multiple Parents → MRO decides
+- **MRO (Method Resolution Order)**: Child → Parents (left to right as listed) → object
+- Uses **C3 linearization algorithm**
+- Check via: `ClassName.mro()` or `ClassName.__mro__`
+
+## `super()` in Multiple Inheritance
+- Strictly follows MRO chain (not just "go to direct parent")
+- Each class's `super().method()` call passes to the **next class in MRO**, not necessarily its own parent
+
+## Diamond Problem
+- Occurs when: `B(A)`, `C(A)`, `D(B, C)` → both B and C inherit from same A
+- Ambiguity: which `show()` runs — B's or C's?
+- **Python resolves via MRO** → for `D(B, C)`: order is `[D, B, C, A]` → **B's method wins** (first match in MRO)
+
+## Pros & Cons
+| Pros | Cons |
+|---|---|
+| Code reusability & modularity | Increases complexity |
+| Combine multiple classes' functionality | Can cause Diamond Problem |
+| Models complex real-world relations | Harder to debug/maintain |
+
+## One-liner to recall
+> Multiple inheritance = child inherits from 2+ parents; conflicts (including Diamond Problem) resolved via **MRO** (child → parents left-to-right → object); `super()` follows MRO chain, not direct parent.
+
+# Python Multilevel Inheritance – Short Notes
+
+## What it is
+- A class is derived from a class, which is itself derived from another class → forms a **chain**
+- Hierarchy: **Base class → Derived class → Sub-derived class**
+
+## Syntax
+```python
+class Base:
+    ...
+class Derived(Base):
+    ...
+class SubDerived(Derived):
+    ...
+```
+- `SubDerived` object can access methods from **all** classes up the chain
+
+## MRO in Multilevel Inheritance
+- Follows **depth-first**: current class → parent → grandparent → ... → `object`
+- If same method name exists at multiple levels → **closest one (nearest in chain) wins**
+- Check via `ClassName.mro()`
+
+## Method Overriding
+- If child defines same method as parent → **child's version overrides** parent's
+```python
+class Vehicle:
+    def start(self): return "Vehicle starts"
+class Car(Vehicle):
+    def start(self): return "Car starts"
+class SportsCar(Car):
+    def start(self): return "Sports Car starts"
+
+SportsCar().start()  # → "Sports Car starts"
+```
+
+## One-liner to recall
+> Multilevel inheritance = chain (Base → Derived → Sub-derived); MRO resolves same-named methods depth-first (nearest class wins); child method always **overrides** parent's.
+
+# Python Polymorphism – Short Notes
+
+## What it is
+- Same function/method behaves differently in different contexts
+- Easy in Python since it's dynamically typed
+
+## 4 Ways to Implement (memory hook — "DOMM")
+
+### 1. **D**uck Typing
+- "If it walks like a duck & quacks like a duck → it's a duck"
+- Object's **methods matter, not its type/class**
+```python
+def makeSound(duck):
+    print(duck.sound())   # works for any object with .sound()
+```
+
+### 2. **O**perator Overloading
+- Redefine behavior of operators (`+`, `-`, etc.) using dunder methods
+```python
+def __add__(self, other):
+    return Vector(self.a + other.a, self.b + other.b)
+```
+
+### 3. **M**ethod **O**verriding
+- Child class redefines a parent's method with same name, different logic
+```python
+class Circle(Shape):
+    def draw(self): print("Draw a circle")
+class Rectangle(Shape):
+    def draw(self): print("Draw a rectangle")
+```
+- Same method call → different output per object type
+
+### 4. **M**ethod Overloading
+- Same method name, different number of args
+- **Not natively supported** in Python — simulate using `*args`
+```python
+def add(*nums):
+    return sum(nums)
+
+add(10, 25)      # 35
+add(10, 25, 35)  # 70
+```
+
+## One-liner to recall
+> Polymorphism = one interface, many behaviors — via **D**uck typing (type doesn't matter, methods do), **O**perator overloading (`__add__` etc.), Method **O**verriding (child redefines parent method), Method **O**verloading (simulated via `*args`).
+
+# Python Method Overriding – Short Notes
+
+## What it is
+- Subclass defines a method with **same name** as one in its superclass
+- Python decides at **runtime** which version to call, based on actual object type
+- Used to give **different/special functionality** in child class
+
+## Basic Example
+```python
+class Parent:
+    def myMethod(self):
+        print("Calling parent method")
+
+class Child(Parent):
+    def myMethod(self):
+        print("Calling child method")
+
+Child().myMethod()   # → "Calling child method"
+```
+
+## Overriding + `super()` (real use case)
+```python
+class Employee:
+    def __init__(self, nm, sal):
+        self.name = nm
+        self.salary = sal
+    def getSalary(self):
+        return self.salary
+
+class SalesOfficer(Employee):
+    def __init__(self, nm, sal, inc):
+        super().__init__(nm, sal)   # call parent constructor
+        self.incnt = inc
+    def getSalary(self):            # override
+        return self.salary + self.incnt
+```
+- `super().__init__()` → reuses parent's setup logic
+- `getSalary()` overridden → adds incentive on top of base salary
+
+## Base Overridable Methods (dunder methods, all classes inherit from `object`)
+| Method | Purpose | Sample Call |
+|---|---|---|
+| `__init__(self, ...)` | Constructor | `obj = ClassName(args)` |
+| `__del__(self)` | Destructor | `del obj` |
+| `__repr__(self)` | Evaluatable string repr | `repr(obj)` |
+| `__str__(self)` | Printable string repr | `str(obj)` |
+
+## One-liner to recall
+> Method overriding = child redefines parent's method (same name, new logic); `super()` still lets you reuse parent logic inside the override; dunder methods (`__init__`, `__del__`, `__repr__`, `__str__`) are commonly overridden.
+
