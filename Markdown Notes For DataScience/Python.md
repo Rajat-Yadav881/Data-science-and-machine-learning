@@ -4348,3 +4348,473 @@ for i in range(5):
 | `add()` in loop | Populate set from another sequence |
 
 
+# Python Dictionaries — Quick Notes
+
+## What Is a Dictionary?
+- Key-value pairs, `{key: value}`, unordered* (ordered since 3.7 insertion-wise), **mutable**, indexed by keys.
+```python
+marks = {"Savita":67, "Imtiaz":88}
+```
+
+## Key Features
+| Feature | Meaning |
+|---|---|
+| Unordered→Ordered | 3.7+ maintains insertion order |
+| Mutable | Can add/change/remove items |
+| Indexed by key | Not by position |
+| Unique keys | Duplicate key → last value wins |
+| Heterogeneous | Keys/values can be any type (key must be immutable) |
+
+## Valid/Invalid Keys
+```python
+d1 = {("a","b"):"tuple key"}   # OK — tuple is immutable
+d1 = {["a","b"]:"x"}            # TypeError: unhashable type 'list'
+```
+
+## Creating a Dictionary
+```python
+d1 = {"Name":"Sachin", "Age":48}
+d2 = dict(name="Alice", age=21)
+```
+
+## Accessing Items
+```python
+d2["name"]          # Alice
+d2.get("age")        # 21 (safer — no error if missing)
+```
+
+## Modifying / Adding
+```python
+d2["age"] = 22              # modify
+d2["year"] = 2023           # add new key
+```
+
+## Removing Items
+```python
+del d2["major"]
+year = d2.pop("year")     # removes & returns value
+d2.popitem()                 # removes last inserted pair
+d2.clear()                    # empties dict
+```
+
+## Iterating
+```python
+for k in d2: print(k, d2[k])
+for v in d2.values(): print(v)
+for k,v in d2.items(): print(k, v)
+```
+
+## Dictionary Key Rules
+- **No duplicate keys** — last assignment wins:
+```python
+d = {'Name':'Zara', 'Name':'Manni'}
+d['Name']   # Manni
+```
+- **Keys must be immutable** (str, number, tuple) — list as key → `TypeError`.
+
+## Dictionary Operators
+| Operator | Meaning |
+|---|---|
+| `dict[key]` | Get/set value |
+| `d1 \| d2` | Union → new merged dict |
+| `d1 \|= d2` | Union → update `d1` in place |
+
+## Common Methods
+| Method | Purpose |
+|---|---|
+| `clear()` | Remove all items |
+| `copy()` | Shallow copy |
+| `fromkeys(seq, val)` | New dict from keys list |
+| `get(key, default)` | Safe value fetch |
+| `items()` | List of (key,value) pairs |
+| `keys()` | List of keys |
+| `values()` | List of values |
+| `setdefault(key, default)` | Get value, or set default if missing |
+| `update(dict2)` | Merge another dict in |
+
+## Built-in Functions
+| Function | Purpose |
+|---|---|
+| `len(dict)` | Number of items |
+| `str(dict)` | String representation |
+| `type(var)` | Check if it's a dict |
+
+## Quick Recall
+- `{}` or `dict()` → create.
+- `[]` → direct access (error if missing); `.get()` → safe access.
+- Keys: unique + immutable only.
+- `items()/keys()/values()` → for iteration.
+- `\|` → merge dicts (Python 3.9+).
+
+# Change Dictionary Items — Quick Notes
+
+## Modify a Value
+```python
+person = {'name':'Alice','age':25,'city':'New York'}
+person['age'] = 26
+```
+
+## Update Multiple Values (`update()`)
+```python
+person.update({'age':26, 'city':'Los Angeles'})
+```
+
+## Conditional Modification
+```python
+if person['age'] == 25:
+    person['age'] = 26
+```
+
+## Add New Key-Value Pair
+```python
+person['city'] = 'New York'          # direct assignment
+
+person.setdefault('city', 'New York')  # only adds if key doesn't exist
+```
+
+## Remove Key-Value Pairs
+| Method | Behavior |
+|---|---|
+| `del d[key]` | Removes key, no return |
+| `d.pop(key)` | Removes key, **returns** value |
+| `d.popitem()` | Removes **last** pair, returns as tuple |
+
+```python
+del person['age']
+removed_age = person.pop('age')              # 25
+removed_item = person.popitem()                # ('city','New York')
+```
+
+## Quick Recall
+- `d[key] = val` → modify/add single value.
+- `update()` → modify/add multiple at once.
+- `setdefault()` → add only if key missing (won't overwrite existing).
+- `del` → remove (no return), `pop()` → remove + return value, `popitem()` → remove + return last pair.
+
+# Add Dictionary Items — Quick Notes
+
+## Ways to Add Items
+| Method | Syntax |
+|---|---|
+| Square brackets | `d[key] = val` |
+| `update()` | `d.update({...})` |
+| Unpacking | `{**d1, **d2}` |
+| Union operator | `d1 \| d2` |
+| In-place union | `d1 \|= d2` |
+| `setdefault()` | `d.setdefault(key, default)` |
+| `defaultdict()` | auto-creates missing keys |
+
+## 1. Square Brackets
+```python
+marks = {"Savita":67}
+marks['Kavya'] = 58
+```
+- Updates if key exists, adds if new.
+
+## 2. `update()` — Add/Merge Multiple
+```python
+marks.update({'Kavya':58, 'Mohan':98})
+```
+
+## 3. Unpacking (`**`)
+```python
+marks = {"Savita":67, "Laxman":91}
+marks1 = {"Laxman":89, "Sharad":51}
+newmarks = {**marks, **marks1}
+# Laxman → 89 (marks1 overwrites on conflict)
+```
+
+## 4. Union Operator `|` (new dict, Python 3.9+)
+```python
+newmarks = marks | marks1    # right-side values win on conflict
+```
+
+## 5. `|=` Operator (in-place merge)
+```python
+marks |= marks1    # updates marks directly
+```
+
+## 6. `setdefault()` — Add Only If Missing
+```python
+student = {"name":"Alice"}
+student.setdefault("major", "Computer Science")
+# adds 'major' only if not already present
+```
+
+## 7. `collections.defaultdict()` — Auto-Default Missing Keys
+```python
+from collections import defaultdict
+
+d = defaultdict(int)
+d["a"] += 1          # auto-inits to 0, then +1 → {'a':1}
+
+d = defaultdict(list)
+d["b"].append(1)     # auto-inits to [], then appends → {'b':[1]}
+
+def default_value(): return "N/A"
+d = defaultdict(default_value)
+print(d["c"])          # N/A (auto-created)
+```
+
+## Quick Recall
+- `[]` → simplest, add/update single key.
+- `update()` / `**unpack` / `|` / `|=` → merge multiple pairs (later value wins on conflict).
+- `setdefault()` → safe add, won't overwrite existing key.
+- `defaultdict()` → auto-fills missing keys with a default factory (int, list, custom func).
+
+# Remove Dictionary Items — Quick Notes
+
+## Methods Overview
+| Method | Removes | Returns | Error if Missing? |
+|---|---|---|---|
+| `del d[key]` | Specific key | Nothing | Yes (KeyError) |
+| `del d` | Entire dict object | Nothing | — |
+| `pop(key)` | Specific key | Value | Yes (unless default given) |
+| `popitem()` | Last inserted pair | (key,value) tuple | Yes, if empty |
+| `clear()` | All items | Nothing | No |
+
+## 1. `del` Keyword
+```python
+numbers = {10:"Ten", 20:"Twenty", 30:"Thirty"}
+del numbers[20]        # removes key 20
+# {10:'Ten', 30:'Thirty'}
+
+del numbers             # deletes entire dict object
+# numbers no longer exists → NameError if accessed
+```
+
+## 2. `pop()` Method
+```python
+numbers = {10:"Ten", 20:"Twenty", 30:"Thirty"}
+val = numbers.pop(20)
+# val = 'Twenty', numbers = {10:'Ten', 30:'Thirty'}
+```
+- `pop(key, default)` → avoids KeyError if key missing.
+
+## 3. `popitem()` Method
+```python
+numbers = {10:"Ten", 20:"Twenty", 30:"Thirty", 40:"Forty"}
+val = numbers.popitem()
+# val = (40, 'Forty')   → removes LAST inserted pair (3.7+)
+```
+
+## 4. `clear()` Method
+```python
+numbers.clear()
+# {}
+```
+
+## 5. Dictionary Comprehension — NOT for Removal
+- Comprehension **creates** new dicts (filter/transform), doesn't directly "remove" from original.
+- To remove conditionally, loop with `pop()`:
+```python
+student_info = {"name":"Alice","age":21,"major":"CS"}
+keys_to_remove = ["age","major"]
+for key in keys_to_remove:
+    student_info.pop(key, None)   # None avoids error if key missing
+# {'name': 'Alice'}
+```
+
+## Quick Recall
+- `del d[key]` → remove by key, no return.
+- `pop(key)` → remove + return value (safe with default).
+- `popitem()` → remove + return last pair (LIFO order since 3.7).
+- `clear()` → empty the whole dict.
+- Comprehension ≠ removal tool — use loop + `pop()` for conditional removal.
+
+# Dictionary View Objects — Quick Notes
+
+## Key Idea
+- `items()`, `keys()`, `values()` return **view objects** — not static lists.
+- Views are **dynamically updated** when the dictionary changes.
+
+## 1. `items()` — (key, value) pairs
+```python
+numbers = {10:"Ten", 20:"Twenty"}
+obj = numbers.items()
+print(type(obj))   # <class 'dict_items'>
+print(obj)          # dict_items([(10,'Ten'),(20,'Twenty')])
+
+numbers.update({50:"Fifty"})
+print(obj)           # auto-updated → dict_items([(10,'Ten'),(20,'Twenty'),(50,'Fifty')])
+```
+
+## 2. `keys()` — all keys
+```python
+obj = numbers.keys()
+print(type(obj))   # <class 'dict_keys'>
+print(obj)          # dict_keys([10, 20, 50])
+```
+
+## 3. `values()` — all values
+```python
+obj = numbers.values()
+print(type(obj))   # <class 'dict_values'>
+print(obj)          # dict_values(['Ten','Twenty','Fifty'])
+```
+
+## Quick Recall
+| Method | Returns Type | Content |
+|---|---|---|
+| `items()` | `dict_items` | List of (key, value) tuples |
+| `keys()` | `dict_keys` | List of keys |
+| `values()` | `dict_values` | List of values |
+
+👉 All three are **live views** — any update to the dictionary (add/remove/change) is **automatically reflected** in the view object without needing to call the method again.
+
+# Loop Through Dictionaries — Quick Notes
+
+## 4 Ways to Loop
+
+### 1. Basic `for` Loop (over keys)
+```python
+student = {"name":"Alice","age":21}
+for key in student:
+    print(key, student[key])
+```
+
+### 2. `for` Loop with `items()` (key + value together)
+```python
+for key, value in student.items():
+    print(key, value)
+```
+
+### 3. Using `keys()`
+```python
+for key in student.keys():
+    print(key)              # just the key
+    # or student[key] for the value
+```
+
+### 4. Using `values()`
+```python
+for value in student.values():
+    print(value)             # just the value
+```
+
+## Quick Recall
+| Method | Gives |
+|---|---|
+| `for key in d` | Keys only (default) |
+| `d.items()` | (key, value) pairs together |
+| `d.keys()` | Keys only (explicit) |
+| `d.values()` | Values only |
+
+👉 `.items()` is most common when you need **both** key and value.
+
+# Copy Dictionaries — Quick Notes
+
+## Key Idea
+- `=` does **NOT** copy — just creates another reference to same dict.
+- Use `copy()`, `dict()`, or `copy.deepcopy()` to actually copy.
+
+## Shallow Copy
+- New dict object, but **nested mutable objects** (lists/dicts inside) are still **shared references**.
+
+### Using `copy()` Method
+```python
+original = {"name":"Alice","age":25,"skills":["Python"]}
+shallow = original.copy()
+
+shallow["age"] = 26                 # doesn't affect original
+shallow["skills"].append("ML")       # DOES affect original (shared list!)
+```
+
+### Using `dict()` Function
+```python
+shallow = dict(original)   # same shallow-copy behavior as .copy()
+```
+
+## Deep Copy
+- Recursively copies **everything**, including nested lists/dicts.
+- Fully independent — changes in copy never affect original.
+
+```python
+import copy
+
+original = {
+    "name":"Alice", "age":25,
+    "skills":["Python"],
+    "education":{"degree":"Bachelor's"}
+}
+deep = copy.deepcopy(original)
+
+deep["age"] = 26
+deep["skills"].append("ML")
+deep["education"]["degree"] = "Master's"
+# original completely unaffected
+```
+
+## Quick Recall
+| Method | Nested objects shared? | Use when |
+|---|---|---|
+| `=` (assignment) | Same object entirely | Never for copying |
+| `.copy()` / `dict()` | Yes (shallow) | Flat dict, no nested mutables |
+| `copy.deepcopy()` | No (fully independent) | Dict has nested lists/dicts |
+
+👉 Shallow copy = safe for top-level keys, **risky** for nested mutable values.
+👉 Deep copy = always safe, but slightly more overhead.
+
+# Nested Dictionaries — Quick Notes
+
+## What Is It?
+- A dictionary where **values are themselves dictionaries** → hierarchical structure.
+
+## Creating
+
+**Direct assignment:**
+```python
+nested = {
+    "outer1": {"inner1":"val1","inner2":"val2"},
+    "outer2": {"inner3":"val3"}
+}
+```
+
+**Using a loop:**
+```python
+nested = {}
+for key in ["outer1","outer2"]:
+    nested[key] = {"inner1":"val1"}
+```
+
+## Adding Items
+```python
+students = {"Alice":{"age":21}, "Bob":{"age":20}}
+
+students["Alice"]["GPA"] = 3.8          # add key to existing nested dict
+students["Charlie"] = {"age":22}         # add entirely new nested dict
+```
+
+## Accessing Items
+
+**Direct indexing:**
+```python
+students["Alice"]["age"]   # 21
+```
+
+**Using `get()` (safer, avoids KeyError):**
+```python
+students.get("Alice", {}).get("major", "Not Found")
+students.get("Dave", {}).get("major", "Not Found")   # 'Not Found' if missing
+```
+
+## Deleting
+```python
+del students["Bob"]   # removes Bob's entire nested dict
+```
+
+## Iterating (Nested Loop)
+```python
+for student, details in students.items():
+    print(f"Student: {student}")
+    for key, value in details.items():
+        print(f"  {key}: {value}")
+```
+
+## Quick Recall
+- Nested dict = dict inside a dict.
+- Access via chained `[]`: `d[outer_key][inner_key]`.
+- `.get().get()` → safe chained access with defaults.
+- `del d[key]` → removes whole nested entry.
+- Iterate with **nested `for` loops** (outer + inner `.items()`).
+
