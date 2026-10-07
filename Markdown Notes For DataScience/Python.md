@@ -4818,3 +4818,58 @@ for student, details in students.items():
 - `del d[key]` → removes whole nested entry.
 - Iterate with **nested `for` loops** (outer + inner `.items()`).
 
+# Python Arrays — Quick Notes
+
+## Key Idea
+- Python has **no built-in array type** (unlike C++/Java).
+- Lists are commonly used instead, but lists allow **mixed types**.
+- True arrays (same-type elements) → use the `array` module.
+
+## What Is an Array?
+- Fixed-type container, elements stored at **contiguous memory**.
+- Index starts at **0**; indices used to access elements.
+
+## Creating an Array
+```python
+import array as arr
+
+obj = arr.array(typecode, initializer)
+```
+- `typecode` → specifies data type of elements.
+- `initializer` → optional list/iterable to fill array.
+
+### Examples
+```python
+a = arr.array('i', [1,2,3])        # integer array
+a = arr.array('u', 'BAT')            # unicode char array
+a = arr.array('d', [1.1,2.2,3.3])    # float array
+```
+
+## Typecode Table (Important Ones)
+| Typecode | Data Type | Byte Size |
+|---|---|---|
+| `'b'` | signed int | 1 |
+| `'B'` | unsigned int | 1 |
+| `'u'` | Unicode char | 2 |
+| `'i'` | signed int | 2 |
+| `'I'` | unsigned int | 2 |
+| `'l'` | signed int | 4 |
+| `'L'` | unsigned int | 4 |
+| `'f'` | float | 4 |
+| `'d'` | float | 8 |
+
+## Basic Array Operations
+| Operation | Meaning |
+|---|---|
+| Traverse | Print all elements |
+| Insertion | Add element at given index |
+| Deletion | Remove element at given index |
+| Search | Find element by index or value |
+| Update | Modify element at given index |
+
+## Quick Recall
+- `array` module → needed for true (same-type) arrays.
+- List ≠ array (list allows mixed types, array doesn't).
+- Typecode decides the data type stored (`'i'`=int, `'d'`=float, `'u'`=char).
+- Basic ops: Traverse, Insert, Delete, Search, Update.
+

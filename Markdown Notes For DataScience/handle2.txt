@@ -1,0 +1,48 @@
+PYTHON FILE HANDLING PRACTICE DATA
+=================================
+
+This file is created for practicing Python file handling:
+- read()
+- readline()
+- readlines()
+- write()
+- writelines()
+- append mode
+
+STUDENT DATA
+------------
+Name: Rahul Sharma
+Age: 22
+Course: Python & Data Science
+City: Delhi
+Score: 82
+
+Name: Priya Singh
+Age: 24
+Course: Web Development
+City: Lucknow
+Score: 91
+
+Name: Amit Kumar
+Age: 21
+Course: Data Analytics
+City: Varanasi
+Score: 76
+
+SHOPPING LIST
+-------------
+1. Laptop
+2. Notebook
+3. Pen
+4. Mouse
+5. Headphones
+
+TASKS
+-----
+Complete Python basics
+Practice file handling
+Solve 5 coding problems
+Revise yesterday's notes
+
+END OF ORIGINAL DATA
+--------------------

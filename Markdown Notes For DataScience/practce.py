@@ -1,10 +1,7 @@
-class Hello:
-    def __init__(self, id):
-        self.id = id
+file = open("handle.txt", "r")
+content = file.read()
+file.close()
+print(content)
+print("File written successfully.")
 
-    def greet(self):
-        print(self.id)
-
-hello = Hello(34562)    
-str(hello.greet())
 
