@@ -68,25 +68,25 @@ s = pd.Series([10, 20, 30, 40])
 print(s)
 ```
 
-## 2.3 Data Type of Series
+# Pandas Series: Data Types and Indexing
 
-Type of data stored in the Series:
+## Data Type of Series
+- Type of data stored in the Series:
+  - If Series stores all integers → `dtype` is **int64**
+  - If Series stores decimal values → `dtype` is **float64**
+  - If Series stores text → `dtype` is **object**
+  - If Series stores True/False → `dtype` is **bool**
+  - If Series has mixed types → `dtype` becomes **object**
 
-| Data stored | dtype |
-|---|---|
-| All integers | `int64` |
-| Decimal values | `float64` |
-| Text | `object` |
-| True / False | `bool` |
-| Mixed types | `object` |
+## Missing Values Case
+- Integer + Missing → Becomes **float64**
+- String + Missing → Remains **object**
+- Boolean + Missing → Becomes **object**
 
-**Missing Values Case:**
+## How to Check Data Type of Series
+```python
+print(s.dtype)
 
-| Case | Result |
-|---|---|
-| Integer + Missing | becomes `float64` |
-| String + Missing | remains `object` |
-| Boolean + Missing | becomes `object` |
 
 **How to check data type of Series:**
 
